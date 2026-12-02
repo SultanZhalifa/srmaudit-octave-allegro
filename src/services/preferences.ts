@@ -1,7 +1,3 @@
-/**
- * Device-local preferences (theme, AI API key). Stored in localStorage only —
- * never synced to the cloud, never shared. The AI key is the user's own secret.
- */
 const PREFIX = 'srm_pref_';
 
 export type Theme = 'light' | 'dark';
@@ -29,13 +25,12 @@ export const prefs = {
   setTheme(theme: Theme): void {
     this.set('theme', theme);
   },
-  aiKey(): string {
-    return this.get<string>('aiKey', '');
-  },
-  setAiKey(key: string): void {
-    this.set('aiKey', key);
-  },
-  clearAiKey(): void {
-    this.remove('aiKey');
-  },
 };
+
+export function removeLegacyAiKey(): void {
+  try {
+    prefs.remove('aiKey');
+  } catch {
+    // Storage may be blocked by browser policy.
+  }
+}

@@ -284,7 +284,7 @@ function openStep(step: number): void {
         Each vulnerability carries a recommended mitigation. Use the AI assistant for tailored
         guidance and record controls in the audit checklist.
       </p>`,
-      footer: go('ai', 'Go to AI Assistant'),
+      footer: go('ai', 'Go to Audit Reference'),
     },
   };
   const s = steps[step];

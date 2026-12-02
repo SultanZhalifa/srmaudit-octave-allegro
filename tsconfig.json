@@ -22,9 +22,8 @@
     "skipLibCheck": true,
     "useDefineForClassFields": true,
 
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["./src/*"]
     }
   },
   "include": ["src", "tests", "vite.config.ts", "vitest.config.ts"],

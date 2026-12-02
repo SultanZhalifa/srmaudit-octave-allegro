@@ -54,7 +54,7 @@ export const PAGES: Record<PageId, PageMeta> = {
   evidence: { title: 'Evidence Collection', icon: 'paperclip', moduleNumber: 7 },
   compliance: { title: 'Compliance Scoring', icon: 'bar-chart', moduleNumber: 8 },
   findings: { title: 'Audit Findings', icon: 'alert-triangle', moduleNumber: 9 },
-  ai: { title: 'AI Assistant', icon: 'sparkles', moduleNumber: 10 },
+  ai: { title: 'Audit Reference', icon: 'sparkles', moduleNumber: 10 },
   report: { title: 'Report Generator', icon: 'file-text', moduleNumber: 11 },
   settings: { title: 'Settings', icon: 'settings' },
   docs: { title: 'User Manual', icon: 'book-open' },

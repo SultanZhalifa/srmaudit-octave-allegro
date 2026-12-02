@@ -8,9 +8,7 @@
 -- ============================================================
 
 -- 1) Per-user key/value store for all audit data ------------
-drop table if exists public.app_data;
-
-create table public.app_data (
+create table if not exists public.app_data (
   user_id    uuid        not null default auth.uid() references auth.users(id) on delete cascade,
   key        text        not null,
   value      jsonb       not null default '{}'::jsonb,

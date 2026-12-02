@@ -20,6 +20,7 @@ import { aiFeature } from '@/features/ai/ai';
 import { reportFeature } from '@/features/report/report';
 import { settingsFeature } from '@/features/settings/settings';
 import { docsFeature } from '@/features/docs/docs';
+import { closeDrawer } from './layout';
 
 const FEATURES: Record<PageId, Feature> = {
   dashboard: dashboardFeature,
@@ -51,9 +52,13 @@ export function navigateTo(page: PageId): void {
     return;
   }
   current = page;
+  closeDrawer();
 
   document.querySelectorAll<HTMLElement>('.nav-item').forEach((n) => {
-    n.classList.toggle('active', n.dataset.page === page);
+    const active = n.dataset.page === page;
+    n.classList.toggle('active', active);
+    if (active) n.setAttribute('aria-current', 'page');
+    else n.removeAttribute('aria-current');
   });
   const topbarTitle = document.getElementById('topbarTitle');
   if (topbarTitle) topbarTitle.textContent = PAGES[page].title;
@@ -66,15 +71,21 @@ export function navigateTo(page: PageId): void {
   setTimeout(() => {
     // The page change is delayed to let the old page fade out. If the user signed out in
     // that time, the shell is gone and there is nothing to render into.
-    if (!main.isConnected) return;
+    if (!main.isConnected || current !== page) return;
     const feature = FEATURES[page];
     try {
-      main.innerHTML = toHtml(breadcrumb(page)) + toHtml(feature.render());
+      main.innerHTML = toHtml(feature.render());
     } catch (err) {
       console.error(`[router] render error on "${page}":`, err);
-      main.innerHTML =
-        toHtml(breadcrumb(page)) +
-        `<div class="card"><div class="empty-state"><div class="empty-icon">${icon('bug', 'icon')}</div><h3>Render Error</h3><p>${(err as Error).message}</p></div></div>`;
+      main.innerHTML = toHtml(
+        html`<div class="card">
+          <div class="empty-state">
+            <div class="empty-icon">${raw(icon('bug', 'icon'))}</div>
+            <h3>Could not open this page</h3>
+            <p>${(err as Error).message}</p>
+          </div>
+        </div>`,
+      );
     }
     requestAnimationFrame(() => {
       main.style.opacity = '1';
@@ -82,18 +93,8 @@ export function navigateTo(page: PageId): void {
     });
     if (isViewOnly(role, page)) applyViewOnly(main);
     feature.onMount?.();
-    animateCounters();
     bus.emit('sync-updated', undefined);
   }, 140);
-}
-
-function breadcrumb(page: PageId) {
-  return html`<div class="breadcrumb">
-    <a href="#" data-action="nav:dashboard">Home</a>${raw(icon('chevron-right', 'icon sep'))}<span
-      class="current"
-      >${PAGES[page].title}</span
-    >
-  </div>`;
 }
 
 function applyViewOnly(main: HTMLElement): void {
@@ -109,25 +110,4 @@ function applyViewOnly(main: HTMLElement): void {
       );
     }
   }, 10);
-}
-
-function animateCounters(): void {
-  document.querySelectorAll<HTMLElement>('.stat-value[data-count]').forEach((el) => {
-    const target = Number(el.dataset.count) || 0;
-    const suffix = el.dataset.suffix ?? '';
-    if (target === 0) {
-      el.textContent = '0' + suffix;
-      return;
-    }
-    let cur = 0;
-    const step = Math.max(1, Math.ceil(target / 24));
-    const timer = setInterval(() => {
-      cur += step;
-      if (cur >= target) {
-        cur = target;
-        clearInterval(timer);
-      }
-      el.textContent = cur + suffix;
-    }, 28);
-  });
 }

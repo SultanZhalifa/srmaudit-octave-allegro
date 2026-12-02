@@ -11,7 +11,6 @@ import {
 } from '@/data/vulnerabilities';
 import { getRiskLevel } from '@/data/risk-levels';
 import { getFramework } from '@/data/frameworks';
-import { hasLiveAi, callAi } from '@/services/ai-service';
 import { logActivity } from '@/services/activity-log';
 import type { Feature } from '../feature';
 import { repo, toast, navigate } from '../helpers';
@@ -32,8 +31,7 @@ function register(): void {
       large: true,
       body: html`
         <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:14px;">
-          Select vulnerabilities relevant to this asset. Use Smart Suggest for AI-assisted selection
-          (requires an API key).
+          Select vulnerabilities relevant to this asset.
         </p>
         ${vulnerabilityCategories().map(
           (cat) => html`
@@ -59,12 +57,6 @@ function register(): void {
       `,
       footer: html`
         ${button({
-          label: 'Smart Suggest',
-          icon: 'sparkles',
-          action: 'threat:suggest',
-          attrs: `id="smartSuggestBtn" data-index="${i}"`,
-        })}
-        ${button({
           label: 'Save Selection',
           icon: 'save',
           action: 'threat:save',
@@ -87,38 +79,6 @@ function register(): void {
     closeModal();
     toast(`${ids.length} vulnerabilities saved`);
     navigate('threats');
-  });
-
-  onAction('threat:suggest', async (el) => {
-    const i = Number(el.dataset.index);
-    const a = repo().get('assets')[i];
-    if (!a) return;
-    if (!hasLiveAi()) return toast('Add an AI API key in Settings to use Smart Suggest', 'warning');
-    const btn = el as HTMLButtonElement;
-    btn.disabled = true;
-    const prev = btn.innerHTML;
-    btn.innerHTML = `${icon('refresh', 'icon spin')} Thinking…`;
-    const list = VULNERABILITIES.map((v) => `${v.id}: ${v.name} (${v.description})`).join('\n');
-    const prompt = `As a cybersecurity expert, choose which OWASP vulnerabilities are most relevant to this asset.\nAsset: ${a.name}\nType: ${a.type}\nContainers: ${a.containers.join(', ')}\nDescription: ${a.description || 'N/A'}\n\nVulnerabilities:\n${list}\n\nReply ONLY with a comma-separated list of IDs (e.g. VULN-001, VULN-005).`;
-    try {
-      const reply = await callAi(prompt, '', 120);
-      const ids = reply.match(/VULN-\d+/g) ?? [];
-      ids.forEach((id) => {
-        const cb = document.getElementById(`vuln_${id}`) as HTMLInputElement | null;
-        if (cb) cb.checked = true;
-      });
-      toast(
-        ids.length
-          ? `AI suggested ${ids.length} vulnerabilities`
-          : 'AI returned no specific suggestions',
-        ids.length ? 'success' : 'warning',
-      );
-    } catch (e) {
-      toast('AI request failed: ' + (e as Error).message, 'error');
-    } finally {
-      btn.disabled = false;
-      btn.innerHTML = prev;
-    }
   });
 }
 

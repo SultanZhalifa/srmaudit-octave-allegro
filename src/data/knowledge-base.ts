@@ -1,6 +1,6 @@
 /**
  * OWASP / OCTAVE knowledge base — real, factual reference material used by the
- * AI Assistant when no API key is configured. This is sourced reference content
+ * offline audit reference. This is sourced reference content
  * an auditor can rely on, not generated filler.
  */
 import type { KnowledgeEntry } from '@/core/types';
