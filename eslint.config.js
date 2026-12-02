@@ -8,7 +8,12 @@ export default [
   { ignores: ['dist/**', 'node_modules/**', 'coverage/**', '*.cjs', 'legacy/**'] },
   js.configs.recommended,
   {
-    files: ['src/**/*.ts', 'tests/**/*.ts'],
+    files: [
+      'src/**/*.ts',
+      'tests/**/*.ts',
+      'playwright.config.ts',
+      'supabase/functions/**/{handler,topics}.ts',
+    ],
     languageOptions: {
       parser: tsparser,
       parserOptions: { project: './tsconfig.json', sourceType: 'module' },
@@ -22,6 +27,8 @@ export default [
         HTMLElement: 'readonly', HTMLInputElement: 'readonly', HTMLCanvasElement: 'readonly',
         HTMLTextAreaElement: 'readonly', HTMLSelectElement: 'readonly', HTMLButtonElement: 'readonly',
         Event: 'readonly', File: 'readonly', confirm: 'readonly',
+        AbortSignal: 'readonly', Headers: 'readonly', Request: 'readonly', Response: 'readonly',
+        TextDecoder: 'readonly',
       },
     },
     plugins: { '@typescript-eslint': tseslint },

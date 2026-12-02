@@ -7,6 +7,7 @@ const publicVariables = new Set([
   'VITE_APP_YEAR',
   'VITE_SUPABASE_URL',
   'VITE_SUPABASE_ANON_KEY',
+  'VITE_AUDIT_REFERENCE_AI',
 ]);
 
 export default defineConfig(({ mode }) => {

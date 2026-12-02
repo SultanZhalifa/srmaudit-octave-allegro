@@ -81,6 +81,14 @@ export class SupabaseAdapter implements StorageAdapter {
     if (error) throw new Error(error.message);
   }
 
+  async findAuditReferenceTopic(question: string): Promise<unknown> {
+    const { data, error } = await this.client.functions.invoke<{ topic: unknown }>(
+      'audit-reference',
+      { body: { question }, timeout: 18000 },
+    );
+    return error ? null : data?.topic;
+  }
+
   async loadAll(): Promise<Record<string, unknown>> {
     const { data, error } = await this.client.from('app_data').select('key, value');
     if (error) throw new Error(error.message);

@@ -26,6 +26,7 @@ export interface StorageAdapter {
   signIn(email: string, password: string): Promise<AuthUser>;
   signOut(): Promise<void>;
   resetPassword(email: string): Promise<void>;
+  findAuditReferenceTopic?(question: string): Promise<unknown>;
 
   // ----- Per-user key/value workspace data -----
   loadAll(userId: string): Promise<Record<string, unknown>>;

@@ -169,6 +169,7 @@ async function forgotPassword(): Promise<void> {
 
 async function logout(): Promise<void> {
   await backend.signOut();
+  authMode = 'signin';
   showLogin();
   toast('Signed out', 'info');
 }

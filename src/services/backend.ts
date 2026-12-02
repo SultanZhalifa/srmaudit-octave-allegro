@@ -85,6 +85,11 @@ class Backend {
     return this.adapter.resetPassword(email);
   }
 
+  async findAuditReferenceTopic(question: string): Promise<unknown> {
+    if (!this.user || !config.auditReferenceAi) return null;
+    return this.adapter.findAuditReferenceTopic?.(question);
+  }
+
   uploadFile(file: File): Promise<UploadedFile> {
     return this.repo.uploadFile(file);
   }

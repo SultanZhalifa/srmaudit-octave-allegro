@@ -86,7 +86,9 @@ Things this tool does not do, so nobody has to find out the hard way:
   `service_role` / `sb_secret_…` key in the front end or in `.env` here.
 - All user-supplied text is escaped by the `html` tagged template by default;
   trusted markup opts in via `raw()`.
-- Audit Reference searches an embedded knowledge base on the device.
+- Audit Reference searches an embedded knowledge base on the device. Cloud workspaces
+  can opt into [Silk Compute topic matching](SETUP.md#6-enable-silk-compute-topic-matching-optional)
+  through a Supabase Edge Function.
 - In local mode, passwords are stored as PBKDF2-SHA256 hashes with a per-account salt
   (older accounts are upgraded the next time they sign in). A local account only guards
   the workspace in this browser; the data in IndexedDB is not encrypted. See

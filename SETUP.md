@@ -79,11 +79,41 @@ what the interface shows; see the [Limits](README.md#limits).
 See the layout in [README.md](README.md#architecture) and
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## AI provider credentials
+## 6. Enable Silk Compute topic matching (optional)
 
-Audit Reference uses the built-in knowledge base. A hosted AI integration should call a
-server-side endpoint that holds the provider key in a server-only environment variable.
-Authenticate and rate-limit callers, cap request and response sizes, and send only the
-question and explicitly approved context. Keep provider keys out of the browser, Vite
-variables, logs, and Git. If you entered a key in an earlier release's AI settings,
-rotate it in the provider dashboard. The app clears its old browser preference on startup.
+Audit Reference works locally with its built-in OCTAVE and OWASP guidance. In cloud mode,
+Silk Compute can match a question to a reference even when the wording differs. The Edge
+Function sends the current question and a list of available topics. It accepts a topic ID
+from Silk, and SRMAudit displays the corresponding built-in guidance. Questions are limited
+to 500 characters. The function requires a verified Supabase account and reserves up to
+12 requests per account and 120 per project each UTC day. The built-in search takes over
+when no topic matches or the service is unavailable.
+
+1. Finish the cloud-mode setup above and enable email confirmation. From the repo root,
+   link the CLI to that project, apply the quota migration, and deploy the function.
+
+   ```bash
+   supabase link --project-ref YOUR_PROJECT_REF
+   supabase db push
+   supabase functions deploy audit-reference
+   ```
+
+2. In **Supabase → Edge Functions → Secrets**, add `SILK_API_KEY` and
+   `AUDIT_REFERENCE_ORIGINS`. Set the latter to the comma-separated origins allowed to call
+   the function, such as `http://localhost:5173,https://audit.example.com`. Use origins
+   without a trailing slash. `SILK_MODEL` optionally overrides the provider's model ID.
+   Store the provider key only as an Edge Function secret. If you saved a key in the old
+   browser settings, rotate it in Silk Compute before enabling cloud matching.
+3. Set `VITE_AUDIT_REFERENCE_AI=true` alongside the public Supabase build settings and
+   restart Vite or rebuild the deployed frontend. Sign in with a verified account and try
+   a generic question such as “How do I know we can recover the information after a failure?”
+
+## 7. Run the browser test
+
+Build with empty Supabase values so the test uses browser storage.
+
+```bash
+npx playwright install chromium
+VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= VITE_AUDIT_REFERENCE_AI= npm run build
+npm run test:e2e
+```

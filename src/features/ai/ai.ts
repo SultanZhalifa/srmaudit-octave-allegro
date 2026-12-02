@@ -2,8 +2,11 @@
 import { html, raw, type RawHtml } from '@/ui/html';
 import { icon } from '@/ui/icons';
 import { escapeHtml } from '@/core/utils';
+import { config } from '@/core/config';
 import { onAction } from '@/ui/dom';
-import { knowledgeAnswer } from '@/services/ai-service';
+import { findCloudReference, knowledgeAnswer } from '@/services/ai-service';
+import { backend } from '@/services/backend';
+import { MAX_AUDIT_QUESTION_LENGTH } from '../../../supabase/functions/audit-reference/topics';
 import type { Feature } from '../feature';
 
 let registered = false;
@@ -16,54 +19,67 @@ function formatMarkdown(text: string): string {
     .replace(/\n/g, '<br>');
 }
 
-function appendMessage(role: 'user' | 'assistant', innerHtml: string): HTMLElement {
-  const box = document.getElementById('aiMessages');
+function appendMessage(
+  box: HTMLElement,
+  role: 'user' | 'assistant',
+  innerHtml: string,
+): HTMLElement {
   const el = document.createElement('div');
   el.className = `ai-message ${role}`;
   el.innerHTML = innerHtml;
-  box?.appendChild(el);
-  if (box) box.scrollTop = box.scrollHeight;
+  box.appendChild(el);
+  box.scrollTop = box.scrollHeight;
   return el;
 }
 
-function knowledgeReply(query: string): string {
-  const entry = knowledgeAnswer(query);
+function knowledgeReply(entry: ReturnType<typeof knowledgeAnswer>): string {
   if (entry)
     return `<strong>${escapeHtml(entry.title)}</strong><br><br>${formatMarkdown(entry.body)}`;
   return `I don't have a specific knowledge-base entry for that. Try a topic such as <strong>OCTAVE Allegro</strong>, <strong>SQL Injection</strong>, <strong>authentication</strong>, <strong>backup</strong>, <strong>encryption</strong>, or <strong>logging</strong>.`;
 }
 
-function send(message: string): void {
-  const text = message.trim();
-  if (!text) return;
-  appendMessage('user', escapeHtml(text));
+function useCloudReference(): boolean {
+  return config.auditReferenceAi && backend.isCloud();
+}
 
-  appendMessage('assistant', knowledgeReply(text));
+async function send(message: string): Promise<void> {
+  const text = message.trim();
+  const box = document.getElementById('aiMessages');
+  const button = document.querySelector<HTMLButtonElement>('#aiComposer button');
+  if (!text || text.length > MAX_AUDIT_QUESTION_LENGTH || !box || !button || button.disabled)
+    return;
+  appendMessage(box, 'user', escapeHtml(text));
+
+  if (!useCloudReference()) {
+    appendMessage(box, 'assistant', knowledgeReply(knowledgeAnswer(text)));
+    return;
+  }
+
+  button.disabled = true;
+  const reply = appendMessage(box, 'assistant', 'Finding relevant audit guidance…');
+  const topic = await findCloudReference(text);
+  reply.innerHTML = topic
+    ? knowledgeReply(topic)
+    : `<em>Built-in search</em><br>${knowledgeReply(knowledgeAnswer(text))}`;
+  box.scrollTop = box.scrollHeight;
+  button.disabled = false;
 }
 
 function register(): void {
   if (registered) return;
   registered = true;
 
-  onAction('ai:send', () => {
-    const input = document.getElementById('aiInput') as HTMLInputElement | null;
-    if (!input) return;
-    const value = input.value;
-    input.value = '';
-    void send(value);
-  });
-
   onAction('ai:quick', (el) => {
     void send(el.dataset.prompt ?? '');
   });
 
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && (e.target as HTMLElement)?.id === 'aiInput') {
-      const input = e.target as HTMLInputElement;
-      const value = input.value;
-      input.value = '';
-      void send(value);
-    }
+  document.addEventListener('submit', (event) => {
+    if ((event.target as HTMLElement)?.id !== 'aiComposer') return;
+    event.preventDefault();
+    const input = document.querySelector<HTMLInputElement>('#aiInput');
+    if (!input || !input.value.trim()) return;
+    void send(input.value);
+    input.value = '';
   });
 }
 
@@ -81,14 +97,18 @@ export const aiFeature: Feature = {
     return html`
       <div class="page-header fade-up">
         <h1>Audit reference</h1>
-        <p>Search the built-in OCTAVE and OWASP guidance.</p>
+        <p>
+          ${useCloudReference()
+            ? 'Silk Compute matches your question to built-in guidance. Keep confidential audit details out of your question.'
+            : 'Search the built-in OCTAVE and OWASP guidance.'}
+        </p>
       </div>
       <div class="card fade-up">
         <div class="card-header">
           <h3>${raw(icon('sparkles', 'icon'))} Assistant</h3>
         </div>
         <div class="ai-chat">
-          <div class="ai-messages" id="aiMessages">
+          <div class="ai-messages" id="aiMessages" role="log">
             <div class="ai-message assistant">
               <strong>Hello.</strong> I'm your OCTAVE Allegro audit assistant. Ask me about
               vulnerabilities, controls, mitigation strategies, or report writing.
@@ -102,16 +122,18 @@ export const aiFeature: Feature = {
                 </button>`,
             )}
           </div>
-          <div class="ai-input-bar">
-            <input class="form-control" id="aiInput" placeholder="Ask the assistant…" />
-            <button
-              class="btn btn-primary btn-icon"
-              aria-label="Send question"
-              data-action="ai:send"
-            >
+          <form class="ai-input-bar" id="aiComposer">
+            <input
+              class="form-control"
+              id="aiInput"
+              aria-label="Ask the assistant"
+              maxlength="${MAX_AUDIT_QUESTION_LENGTH}"
+              placeholder="Ask the assistant…"
+            />
+            <button class="btn btn-primary btn-icon" aria-label="Send question" type="submit">
               ${raw(icon('send', 'icon'))}
             </button>
-          </div>
+          </form>
         </div>
       </div>
     `;
