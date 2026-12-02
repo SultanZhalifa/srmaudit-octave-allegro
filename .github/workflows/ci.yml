@@ -41,3 +41,10 @@ jobs:
           # Build succeeds in local mode with empty Supabase vars.
           VITE_SUPABASE_URL: ''
           VITE_SUPABASE_ANON_KEY: ''
+          VITE_AUDIT_REFERENCE_AI: ''
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Test audit workflow in Chromium
+        run: npm run test:e2e

@@ -39,7 +39,10 @@ risk-severity bands. Pure data + tiny lookup helpers.
   authenticated user, and exposes a `Repository` bound to that user.
 - **`repository.ts`** — typed, cached workspace data with write-through +
   debounced persistence. Features only ever talk to the repository.
-- **`ai-service.ts`** — local knowledge lookup. **`pdf-service.ts`** — jsPDF report generation.
+- **`ai-service.ts`** — local knowledge lookup and optional cloud topic matching.
+  The Edge Function in `supabase/functions/audit-reference` authenticates the user,
+  reserves quota, and asks Silk Compute for a topic ID. The answer comes from the
+  built-in catalogue. **`pdf-service.ts`** generates PDF reports with jsPDF.
 - **`preferences.ts`** — device-local prefs (theme, sidebar) in localStorage.
 
 ### `src/ui` — presentation primitives

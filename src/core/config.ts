@@ -16,6 +16,7 @@ export interface AppConfig {
   supabase: SupabaseConfig;
   /** True when valid Supabase credentials are present (cloud mode). */
   readonly cloudConfigured: boolean;
+  readonly auditReferenceAi: boolean;
 }
 
 const url = (import.meta.env.VITE_SUPABASE_URL ?? '').trim();
@@ -27,4 +28,5 @@ export const config: AppConfig = {
   framework: 'OCTAVE Allegro',
   supabase: { url, anonKey },
   cloudConfigured: Boolean(url) && Boolean(anonKey),
+  auditReferenceAi: import.meta.env.VITE_AUDIT_REFERENCE_AI === 'true',
 };

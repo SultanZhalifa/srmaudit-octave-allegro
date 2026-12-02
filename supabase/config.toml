@@ -1,0 +1,4 @@
+project_id = "srmaudit"
+
+[functions.audit-reference]
+verify_jwt = true
