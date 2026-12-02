@@ -7,7 +7,6 @@ import { onAction } from '@/ui/dom';
 import { getComplianceStats } from '@/services/engines/compliance-engine';
 import { getRiskLevel } from '@/data/risk-levels';
 import { generateReport, type ReportSection } from '@/services/pdf-service';
-import { hasLiveAi, callAi } from '@/services/ai-service';
 import { logActivity } from '@/services/activity-log';
 import type { Feature } from '../feature';
 import { repo, toast } from '../helpers';
@@ -28,7 +27,7 @@ function register(): void {
   if (registered) return;
   registered = true;
 
-  onAction('report:summary', async (el) => {
+  onAction('report:summary', () => {
     const r = repo();
     const org = r.get('organization');
     const assets = r.get('assets');
@@ -37,37 +36,14 @@ function register(): void {
     const stats = getComplianceStats(checklist);
     const area = document.getElementById('execSummary') as HTMLTextAreaElement;
 
-    if (!hasLiveAi()) {
-      const crit = risks.filter((x) => getRiskLevel(x.score).label === 'Critical').length;
-      const high = risks.filter((x) => getRiskLevel(x.score).label === 'High').length;
-      const top = [...risks]
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 3)
-        .map((x) => x.threat);
-      area.value = `This security audit of ${org.name || 'the organization'}${org.sector ? ` (${org.sector} sector)` : ''} was conducted using the OCTAVE Allegro risk assessment methodology. The assessment covered ${assets.length} information asset${assets.length === 1 ? '' : 's'} and evaluated ${checklist.length} security control${checklist.length === 1 ? '' : 's'}.\n\nThe assessment identified ${risks.length} risk${risks.length === 1 ? '' : 's'}, of which ${crit} are Critical and ${high} are High severity${top.length ? `. The principal areas of concern are ${top.join(', ')}` : ''}. Overall control compliance stands at ${stats.pct}%, yielding an audit opinion of "${stats.opinion}".\n\nManagement is advised to prioritise remediation of Critical and High risks, address non-compliant controls, and schedule a follow-up review within 90 days to verify remediation progress.`;
-      toast('Summary drafted from your audit data');
-      return;
-    }
-
-    const btn = el as HTMLButtonElement;
-    btn.disabled = true;
-    const prev = btn.innerHTML;
-    btn.innerHTML = `${icon('refresh', 'icon spin')} Generating…`;
-    const prompt = `Write a concise (150-200 word) professional Executive Summary for an OCTAVE Allegro security audit.\nOrganization: ${org.name || 'N/A'} (${org.sector || 'N/A'})\nScope: ${assets.length} assets, ${checklist.length} controls.\nRisks: ${risks.length}; principal risks ${risks
+    const crit = risks.filter((x) => getRiskLevel(x.score).label === 'Critical').length;
+    const high = risks.filter((x) => getRiskLevel(x.score).label === 'High').length;
+    const top = [...risks]
+      .sort((a, b) => b.score - a.score)
       .slice(0, 3)
-      .map((x) => x.threat)
-      .join(
-        ', ',
-      )}.\nCompliance: ${stats.pct}% (${stats.opinion}).\nHighlight strengths, critical weaknesses, and a management recommendation.`;
-    try {
-      area.value = await callAi(prompt, '', 600);
-      toast('AI summary generated');
-    } catch (e) {
-      toast('AI request failed: ' + (e as Error).message, 'error');
-    } finally {
-      btn.disabled = false;
-      btn.innerHTML = prev;
-    }
+      .map((x) => x.threat);
+    area.value = `This security audit of ${org.name || 'the organization'}${org.sector ? ` (${org.sector} sector)` : ''} was conducted using the OCTAVE Allegro risk assessment methodology. The assessment covered ${assets.length} information asset${assets.length === 1 ? '' : 's'} and evaluated ${checklist.length} security control${checklist.length === 1 ? '' : 's'}.\n\nThe assessment identified ${risks.length} risk${risks.length === 1 ? '' : 's'}, of which ${crit} are Critical and ${high} are High severity${top.length ? `. The principal areas of concern are ${top.join(', ')}` : ''}. Overall control compliance stands at ${stats.pct}%, yielding an audit opinion of "${stats.opinion}".\n\nManagement is advised to prioritise remediation of Critical and High risks, address non-compliant controls, and schedule a follow-up review within 90 days to verify remediation progress.`;
+    toast('Summary drafted from your audit data');
   });
 
   onAction('report:generate', () => {

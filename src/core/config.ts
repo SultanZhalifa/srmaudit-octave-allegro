@@ -9,17 +9,11 @@ interface SupabaseConfig {
   anonKey: string;
 }
 
-interface AiConfig {
-  geminiModel: string;
-  openrouterModel: string;
-}
-
 export interface AppConfig {
   appName: string;
   appYear: string;
   framework: string;
   supabase: SupabaseConfig;
-  ai: AiConfig;
   /** True when valid Supabase credentials are present (cloud mode). */
   readonly cloudConfigured: boolean;
 }
@@ -32,9 +26,5 @@ export const config: AppConfig = {
   appYear: import.meta.env.VITE_APP_YEAR ?? '2026',
   framework: 'OCTAVE Allegro',
   supabase: { url, anonKey },
-  ai: {
-    geminiModel: 'gemini-2.0-flash',
-    openrouterModel: 'google/gemini-2.0-flash-001',
-  },
   cloudConfigured: Boolean(url) && Boolean(anonKey),
 };

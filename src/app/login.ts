@@ -10,51 +10,22 @@ export function renderLogin(): RawHtml {
       <aside class="login-brand">
         <div class="brand-top">
           <span class="brand-mark">${raw(icon('shield-check'))}</span>
-          <span class="brand-name">SRMAudit 2026</span>
+          <span class="brand-name">SRMAudit</span>
         </div>
         <div class="brand-hero">
-          <h2>Risk-centric security audits, done the OCTAVE Allegro way.</h2>
+          <h2>Information risk assessment</h2>
           <p>
-            A complete governance, risk and compliance workspace — from asset profiling to the final
-            audit opinion.
+            Profile information assets, prioritize risks, and document findings with a workflow
+            based on OCTAVE Allegro.
           </p>
-          <div class="brand-points">
-            <div class="brand-point">
-              ${raw(icon('check'))} 8-step OCTAVE Allegro engine with a live 5×5 risk heatmap
-            </div>
-            <div class="brand-point">
-              ${raw(icon('check'))} OWASP threats mapped to ISO 27001 &amp; NIST CSF controls
-            </div>
-            <div class="brand-point">
-              ${raw(icon('check'))} Real cloud or local persistence, evidence storage &amp; PDF
-              reports
-            </div>
-          </div>
         </div>
         <div class="brand-foot">OCTAVE Allegro · OWASP · ISO/IEC 27001 · NIST CSF 2.0</div>
       </aside>
       <main class="login-panel">
         <div class="login-card">
-          <div class="logo-sm">${raw(icon('shield-check'))}<span>SRMAudit 2026</span></div>
-          <h1>Welcome</h1>
-          <p class="sub">
-            Sign in to your audit workspace
-            <span class="badge badge-accent" style="margin-left:6px;"
-              >${raw(icon(cloud ? 'database' : 'hard-drive', 'icon'))}
-              ${cloud ? 'Cloud workspace' : 'Local workspace'}</span
-            >
-          </p>
-          ${!cloud
-            ? html`<div class="setup-notice">
-                ${raw(icon('info', 'icon'))}
-                <div>
-                  Running in <strong>local mode</strong>. Your account &amp; data are stored
-                  securely in this browser. To enable cloud sync, set
-                  <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> — see
-                  <code>SETUP.md</code>.
-                </div>
-              </div>`
-            : ''}
+          <div class="logo-sm">${raw(icon('shield-check'))}<span>SRMAudit</span></div>
+          <h1>Audit workspace</h1>
+          <p class="sub">${cloud ? 'Cloud storage' : 'Local browser storage'}</p>
 
           <div class="auth-tabs">
             <button id="tabSignin" class="auth-tab active" data-action="auth:tab" data-tab="signin">
@@ -67,39 +38,46 @@ export function renderLogin(): RawHtml {
 
           <form onsubmit="return false;">
             <div class="form-group" id="nameGroup" style="display:none;">
-              <label>Full Name</label
-              ><input class="form-control" id="loginName" placeholder="Your full name" />
+              <label for="loginName">Full name</label>
+              <input class="form-control" id="loginName" autocomplete="name" />
             </div>
             <div class="form-group">
-              <label>Email</label>
+              <label for="loginEmail">Email</label>
               <div class="input-wrap">
                 ${raw(icon('mail', 'input-icon icon-sm'))}<input
                   class="form-control"
                   id="loginEmail"
                   type="email"
+                  autocomplete="email"
                   placeholder="you@example.com"
                   style="padding-left:38px;"
                 />
               </div>
             </div>
             <div class="form-group">
-              <label>Password</label>
+              <label for="loginPassword">Password</label>
               <div class="input-wrap">
                 ${raw(icon('lock', 'input-icon icon-sm'))}
                 <input
                   class="form-control"
                   id="loginPassword"
                   type="password"
+                  autocomplete="current-password"
                   placeholder="••••••••"
                   style="padding-left:38px;padding-right:42px;"
                 />
-                <button type="button" class="pwd-toggle-btn" data-action="auth:togglePassword">
+                <button
+                  type="button"
+                  class="pwd-toggle-btn"
+                  data-action="auth:togglePassword"
+                  aria-label="Show password"
+                >
                   ${raw(icon('eye', 'icon'))}
                 </button>
               </div>
             </div>
             <div class="form-group" id="roleGroup" style="display:none;">
-              <label>Role</label>
+              <label for="loginRole">Role</label>
               <select class="form-control" id="loginRole">
                 <option value="admin">Admin</option>
                 <option value="auditor" selected>Auditor</option>
@@ -119,6 +97,11 @@ export function renderLogin(): RawHtml {
               <a href="#" data-action="auth:forgot" style="font-size:0.82rem;">Forgot password?</a>
             </div>
           </form>
+          ${cloud
+            ? ''
+            : html`<p class="login-storage-note">
+                Local workspaces are stored in this browser. Clearing site data deletes them.
+              </p>`}
         </div>
       </main>
     </div>

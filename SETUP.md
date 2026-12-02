@@ -44,9 +44,9 @@ and you are in. Everything is saved in this browser.
    once. It creates the per-user data table (with row-level security) and a private
    `evidence` storage bucket.
 
-   > **Already have a project set up?** Do **not** run `schema.sql` again: it starts by
-   > dropping the `app_data` table, which deletes your audit data. Earlier versions
-   > created the evidence bucket as **public**, so anyone with a file's link could open it.
+   > **Already have a project set up?** The current `schema.sql` preserves the
+   > `app_data` table. Some earlier versions dropped it and created the evidence bucket
+   > as **public**, so anyone with a file's link could open it.
    > To make it private, run only this:
    >
    > ```sql
@@ -60,18 +60,7 @@ and you are in. Everything is saved in this browser.
    can turn off "Confirm email" so sign-up logs you in at once. Turn it back on for real use.
 6. Reload the app. The login badge now reads **Cloud workspace**.
 
-## 3. AI assistant (optional)
-
-Without a key, the assistant answers from a built-in OWASP and OCTAVE knowledge base. For
-open-ended answers, add your own key under **Settings → AI Provider**:
-
-- **Google Gemini** keys start with `AIza` (https://aistudio.google.com/apikey)
-- **OpenRouter** keys start with `sk-or-` (https://openrouter.ai/keys)
-
-The key is stored only in your browser. When you use it, your questions go to that provider
-from the browser.
-
-## 4. A quick tour
+## 3. A quick tour
 
 - On the **Dashboard**, **Load Example** fills in a complete worked scenario you can edit.
 - Work through the pages in order: Organization, Assets, Threats, Risk, Audit Checklist,
@@ -89,3 +78,12 @@ what the interface shows; see the [Limits](README.md#limits).
 
 See the layout in [README.md](README.md#architecture) and
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## AI provider credentials
+
+Audit Reference uses the built-in knowledge base. A hosted AI integration should call a
+server-side endpoint that holds the provider key in a server-only environment variable.
+Authenticate and rate-limit callers, cap request and response sizes, and send only the
+question and explicitly approved context. Keep provider keys out of the browser, Vite
+variables, logs, and Git. If you entered a key in an earlier release's AI settings,
+rotate it in the provider dashboard. The app clears its old browser preference on startup.

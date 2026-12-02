@@ -13,6 +13,11 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
+it('preserves the workspace data table when setup is run again', () => {
+  expect(schema).toMatch(/create table if not exists public\.app_data/i);
+  expect(schema).not.toMatch(/drop\s+table[^;]*\bapp_data\b/i);
+});
+
 describe('evidence bucket', () => {
   it('is created private, and an existing public one is switched to private', () => {
     expect(schema).toMatch(

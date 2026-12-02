@@ -1,5 +1,7 @@
 /** Dashboard feature — KPI overview, charts, readiness, recent activity. */
 import type { ChecklistItem, Risk } from '@/core/types';
+import { canAccess, isViewOnly } from '@/core/constants';
+import { backend } from '@/services/backend';
 import { html, raw, type RawHtml } from '@/ui/html';
 import { icon } from '@/ui/icons';
 import { statCard, emptyState, button } from '@/ui/components';
@@ -24,52 +26,59 @@ export const dashboardFeature: Feature = {
     const crit = risks.filter((x) => getRiskLevel(x.score).label === 'Critical').length;
     const high = risks.filter((x) => getRiskLevel(x.score).label === 'High').length;
     const hasData = assets.length > 0;
+    const setupPage = org.name ? 'assets' : 'organization';
+    const role = backend.user?.role;
 
     return html`
-      <div class="page-header fade-up">
-        <h1>Dashboard</h1>
-        <p>OCTAVE Allegro risk overview${org.name ? ` — ${org.name}` : ''}</p>
+      <div class="page-header overview-header">
+        <div>
+          <h1>${org.name || 'Audit overview'}</h1>
+          <p>${org.name ? 'Audit overview · OCTAVE Allegro' : 'OCTAVE Allegro risk assessment'}</p>
+        </div>
         <div class="header-actions btn-group">
           ${button({ label: 'Export', icon: 'download', action: 'data:export', size: 'sm' })}
           ${button({ label: 'Import', icon: 'upload', action: 'data:import', size: 'sm' })}
         </div>
       </div>
 
-      ${hasData
-        ? renderReadiness(r)
-        : html`<div class="banner fade-up">
-            ${raw(icon('rocket', 'icon'))}
-            <div class="banner-text">
-              <strong>Get started</strong>
-              <p>
-                Register your organization and assets, or load a worked example to explore every
-                module.
-              </p>
+      ${!hasData
+        ? html`<section class="card workspace-start" aria-labelledby="workspace-start-title">
+            <div>
+              <h2 id="workspace-start-title">Start an assessment</h2>
+              <p>Register your organization and assets, or explore a worked example.</p>
             </div>
-            ${button({
-              label: 'Load Example',
-              icon: 'database',
-              action: 'data:example',
-              variant: 'primary',
-              size: 'sm',
-            })}
-          </div>`}
+            <div class="btn-group">
+              ${button({ label: 'Load example', action: 'data:example', size: 'sm' })}
+              ${canAccess(role, setupPage) && !isViewOnly(role, setupPage)
+                ? button({
+                    label: org.name ? 'Register assets' : 'Set up organization',
+                    action: `nav:${setupPage}`,
+                    icon: 'arrow-right',
+                    variant: 'primary',
+                    size: 'sm',
+                  })
+                : ''}
+            </div>
+          </section>`
+        : ''}
 
-      <div class="stats-grid stagger">
+      <div class="stats-grid overview-metrics">
         ${statCard({ icon: 'boxes', value: assets.length, label: 'Information Assets' })}
         ${statCard({ icon: 'crosshair', value: risks.length, label: 'Identified Risks' })}
         ${statCard({ icon: 'flame', value: crit + high, label: 'Critical / High Risks' })}
         ${statCard({
           icon: 'shield-check',
           value: checklist.length ? stats.pct : 0,
-          label: 'Compliance Score',
+          label: 'Compliance score',
           suffix: checklist.length ? '%' : '',
         })}
         ${statCard({ icon: 'paperclip', value: evidence.length, label: 'Evidence Items' })}
         ${statCard({ icon: 'alert-triangle', value: findings.length, label: 'Audit Findings' })}
       </div>
 
-      <div class="grid-2 stagger">
+      ${hasData ? renderReadiness(r) : ''}
+
+      <div class="grid-2">
         <div class="card">
           <div class="card-header"><h3>${raw(icon('target', 'icon'))} Risk Distribution</h3></div>
           ${risks.length
@@ -94,7 +103,7 @@ export const dashboardFeature: Feature = {
         </div>
       </div>
 
-      <div class="grid-2 stagger">
+      <div class="grid-2">
         <div class="card">
           <div class="card-header">
             <h3>${raw(icon('layers', 'icon'))} OCTAVE Allegro Progress</h3>
@@ -122,7 +131,10 @@ export const dashboardFeature: Feature = {
               title: 'No findings',
               message: 'Run the audit workflow to surface security gaps.',
             })
-          : html`${findings.slice(0, 5).map((f) => renderFindingCard(f))}`}
+          : html`${[...findings]
+              .sort((a, b) => b.riskScore - a.riskScore)
+              .slice(0, 5)
+              .map(renderFindingCard)}`}
       </div>
     `;
   },

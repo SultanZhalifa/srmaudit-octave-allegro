@@ -48,6 +48,7 @@ export function registerGlobalActions(): void {
     const input = document.getElementById('loginPassword') as HTMLInputElement;
     const show = input.type === 'password';
     input.type = show ? 'text' : 'password';
+    el.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
     el.innerHTML = icon(show ? 'eye-off' : 'eye', 'icon');
   });
   onAction('auth:submit', () => (authMode === 'signup' ? signUp() : signIn()));
@@ -87,6 +88,9 @@ function currentRoute(): PageId {
 function setAuthMode(mode: 'signin' | 'signup'): void {
   authMode = mode;
   const signup = mode === 'signup';
+  document
+    .getElementById('loginPassword')
+    ?.setAttribute('autocomplete', signup ? 'new-password' : 'current-password');
   document.getElementById('tabSignin')?.classList.toggle('active', !signup);
   document.getElementById('tabSignup')?.classList.toggle('active', signup);
   toggleDisplay('nameGroup', signup);

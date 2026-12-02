@@ -260,7 +260,7 @@ export const assetsFeature: Feature = {
       <div class="card fade-up">
         <div class="card-header">
           <h3>${raw(icon('boxes', 'icon'))} Information Assets (${assets.length})</h3>
-          <div class="flex gap-1">
+          <div class="flex flex-wrap gap-1">
             ${searchBox({
               placeholder: 'Search assets',
               inputAction: 'asset:search',

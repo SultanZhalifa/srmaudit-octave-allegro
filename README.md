@@ -80,17 +80,13 @@ Things this tool does not do, so nobody has to find out the hard way:
   The Users page is a list inside a workspace.
 - **Local mode is a convenience lock.** The data in IndexedDB is not encrypted, and
   clearing the site's data deletes it.
-- **The assistant is small unless you give it a key.** Without a key it answers from a
-  built-in knowledge base. With a Gemini or OpenRouter key, your questions are sent to that
-  provider from the browser.
-
 ## Security notes
 
 - Only the Supabase **publishable/anon** key belongs in the client. Never put the
   `service_role` / `sb_secret_…` key in the front end or in `.env` here.
 - All user-supplied text is escaped by the `html` tagged template by default;
   trusted markup opts in via `raw()`.
-- The AI API key is the user's own and is stored only in their browser.
+- Audit Reference searches an embedded knowledge base on the device.
 - In local mode, passwords are stored as PBKDF2-SHA256 hashes with a per-account salt
   (older accounts are upgraded the next time they sign in). A local account only guards
   the workspace in this browser; the data in IndexedDB is not encrypted. See
@@ -98,4 +94,4 @@ Things this tool does not do, so nobody has to find out the hard way:
 - Evidence files sit in a **private** Supabase bucket. Row-level policies only let a
   user reach the folder named after their own id, and the app opens files through
   signed links that expire after an hour. Upgrading an older project? See the note
-  in [SETUP.md](SETUP.md) (step 6): don't re-run `schema.sql`, run one `update` instead.
+  in [SETUP.md](SETUP.md) (step 4) for the bucket-only update.

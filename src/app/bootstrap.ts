@@ -6,7 +6,7 @@ import { withTimeout } from '@/core/utils';
 import { mount } from '@/ui/dom';
 import { requireId } from '@/ui/dom';
 import { renderLogin } from './login';
-import { renderAppShell, updateSyncIndicator } from './layout';
+import { renderAppShell, refreshSidebar, updateSyncIndicator } from './layout';
 import { navigateTo } from './router';
 import { initTheme } from './theme';
 
@@ -15,6 +15,7 @@ const root = () => requireId('app');
 /** Render the app shell for a signed-in user and navigate to the dashboard. */
 export function mountApp(user: AuthUser): void {
   mount(root(), renderAppShell(user));
+  refreshSidebar();
   initTheme();
   seedWorkspaceUser(user);
   updateSyncIndicator();

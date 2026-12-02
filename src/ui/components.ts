@@ -37,13 +37,7 @@ export function statCard(opts: {
   return html`
     <div class="stat-card">
       <div class="stat-icon">${raw(icon(opts.icon, 'icon'))}</div>
-      <div
-        class="stat-value"
-        data-count="${opts.value}"
-        ${opts.suffix ? raw(`data-suffix="${opts.suffix}"`) : ''}
-      >
-        0${opts.suffix ?? ''}
-      </div>
+      <div class="stat-value">${opts.value}${opts.suffix ?? ''}</div>
       <div class="stat-label">${opts.label}</div>
     </div>
   `;

@@ -3,12 +3,10 @@ import { html, raw, type RawHtml } from '@/ui/html';
 import { icon } from '@/ui/icons';
 import { escapeHtml } from '@/core/utils';
 import { onAction } from '@/ui/dom';
-import { hasLiveAi, callAi, knowledgeAnswer } from '@/services/ai-service';
-import { PAGES } from '@/core/constants';
+import { knowledgeAnswer } from '@/services/ai-service';
 import type { Feature } from '../feature';
 
 let registered = false;
-let currentPageTitle = 'General';
 
 /** Format limited markdown (**bold**, bullet dashes, newlines) into safe HTML. */
 function formatMarkdown(text: string): string {
@@ -32,29 +30,15 @@ function knowledgeReply(query: string): string {
   const entry = knowledgeAnswer(query);
   if (entry)
     return `<strong>${escapeHtml(entry.title)}</strong><br><br>${formatMarkdown(entry.body)}`;
-  return `I don't have a specific knowledge-base entry for that. Try a topic such as <strong>OCTAVE Allegro</strong>, <strong>SQL Injection</strong>, <strong>authentication</strong>, <strong>backup</strong>, <strong>encryption</strong>, or <strong>logging</strong>. For generative answers, add an API key in <a href="#" data-action="nav:settings">Settings</a>.`;
+  return `I don't have a specific knowledge-base entry for that. Try a topic such as <strong>OCTAVE Allegro</strong>, <strong>SQL Injection</strong>, <strong>authentication</strong>, <strong>backup</strong>, <strong>encryption</strong>, or <strong>logging</strong>.`;
 }
 
-async function send(message: string): Promise<void> {
+function send(message: string): void {
   const text = message.trim();
   if (!text) return;
   appendMessage('user', escapeHtml(text));
 
-  if (hasLiveAi()) {
-    const typing = appendMessage(
-      'assistant',
-      '<div class="typing-dots"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>',
-    );
-    const system = `You are an expert cybersecurity auditor assistant for the OCTAVE Allegro framework. Give clear, professional, actionable answers using markdown. The user is viewing: ${currentPageTitle}.`;
-    try {
-      const reply = await callAi(text, system, 2048);
-      typing.innerHTML = formatMarkdown(reply);
-    } catch (e) {
-      typing.innerHTML = `${icon('alert-triangle', 'icon')} The AI request failed (${escapeHtml((e as Error).message)}). Falling back to the knowledge base:<br><br>${knowledgeReply(text)}`;
-    }
-    return;
-  }
-  setTimeout(() => appendMessage('assistant', knowledgeReply(text)), 250);
+  appendMessage('assistant', knowledgeReply(text));
 }
 
 function register(): void {
@@ -87,36 +71,21 @@ const QUICK = [
   ['Explain SQL Injection', 'Explain SQL Injection risk in non-technical language.'],
   ['Backup risk', 'Why is having no backup dangerous?'],
   ['Authentication hardening', 'How do I harden weak authentication?'],
-  ['Executive summary', 'Write an executive summary for my audit report.'],
+  ['Encryption', 'Explain encryption.'],
   ['OCTAVE Allegro', 'Summarise the OCTAVE Allegro methodology.'],
 ];
 
 export const aiFeature: Feature = {
   render(): RawHtml {
     register();
-    currentPageTitle = PAGES.ai.title;
-    const live = hasLiveAi();
     return html`
       <div class="page-header fade-up">
-        <h1>AI Auditor Assistant</h1>
-        <p>Audit guidance, vulnerability explanations, and report drafting</p>
+        <h1>Audit reference</h1>
+        <p>Search the built-in OCTAVE and OWASP guidance.</p>
       </div>
-      ${!live
-        ? html`<div class="setup-notice">
-            ${raw(icon('info', 'icon'))}
-            <div>
-              Live AI is not configured. The assistant answers from the built-in OWASP/OCTAVE
-              knowledge base. For generative answers, add an API key in
-              <a href="#" data-action="nav:settings">Settings</a> (Google Gemini or OpenRouter).
-            </div>
-          </div>`
-        : ''}
       <div class="card fade-up">
         <div class="card-header">
           <h3>${raw(icon('sparkles', 'icon'))} Assistant</h3>
-          <span class="badge ${live ? 'badge-success' : 'badge-warning'}"
-            >${live ? 'Live AI' : 'Knowledge base'}</span
-          >
         </div>
         <div class="ai-chat">
           <div class="ai-messages" id="aiMessages">
@@ -135,7 +104,11 @@ export const aiFeature: Feature = {
           </div>
           <div class="ai-input-bar">
             <input class="form-control" id="aiInput" placeholder="Ask the assistant…" />
-            <button class="btn btn-primary btn-icon" data-action="ai:send">
+            <button
+              class="btn btn-primary btn-icon"
+              aria-label="Send question"
+              data-action="ai:send"
+            >
               ${raw(icon('send', 'icon'))}
             </button>
           </div>

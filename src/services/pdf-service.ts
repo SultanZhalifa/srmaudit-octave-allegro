@@ -27,62 +27,63 @@ export interface ReportInput {
   executiveSummary: string;
 }
 
-export function generateReport(input: ReportInput): void {
+export function createReport(input: ReportInput): jsPDF {
   const { data, sections, executiveSummary } = input;
   const { organization: org, assets, risks, auditChecklist: checklist, findings } = data;
   const stats = getComplianceStats(checklist);
   const doc = new jsPDF();
-  let y = 20;
+  const left = 17;
+  const right = 193;
+  const width = right - left;
+  const bottom = 272;
+  let y = 24;
 
-  const has = (s: ReportSection) => sections.has(s);
-  const title = (t: string) => {
-    doc.setFontSize(16);
-    doc.setFont('helvetica', 'bold');
-    doc.text(t, 105, y, { align: 'center' });
-    y += 9;
+  doc.setProperties({ title: 'Security Audit Report', subject: 'OCTAVE Allegro' });
+
+  const has = (section: ReportSection) => sections.has(section);
+  const ensureSpace = (height: number) => {
+    if (y + height <= bottom) return;
+    doc.addPage();
+    y = 24;
   };
-  const heading = (t: string) => {
-    if (y > 262) {
-      doc.addPage();
-      y = 20;
-    }
+  const heading = (label: string) => {
+    ensureSpace(21);
+    doc.setFillColor('#e9f2ec');
+    doc.roundedRect(left, y, width, 10, 2, 2, 'F');
     doc.setFontSize(12);
     doc.setFont('helvetica', 'bold');
-    doc.setTextColor(166, 79, 32);
-    doc.text(t, 14, y);
-    doc.setTextColor(40, 33, 25);
-    y += 7;
+    doc.setTextColor('#205c46');
+    doc.text(label, left + 4, y + 6.6);
+    y += 15;
   };
-  const text = (t: string) => {
+  const text = (value: string, bold = false) => {
     doc.setFontSize(10);
-    doc.setFont('helvetica', 'normal');
-    for (const line of doc.splitTextToSize(t, 182)) {
-      if (y > 278) {
-        doc.addPage();
-        y = 20;
-      }
-      doc.text(line, 14, y);
+    doc.setFont('helvetica', bold ? 'bold' : 'normal');
+    doc.setTextColor('#25372e');
+    for (const line of doc.splitTextToSize(value, width - 8)) {
+      ensureSpace(5);
+      doc.text(line, left + 4, y);
       y += 5;
     }
     y += 2;
   };
-  const rule = () => {
-    doc.setDrawColor(220, 210, 195);
-    doc.line(14, y, 196, y);
-    y += 6;
+  const sectionGap = () => {
+    y += 5;
   };
 
-  title('SECURITY AUDIT REPORT');
-  doc.setFontSize(11);
+  doc.setFillColor('#205c46');
+  doc.roundedRect(left, y, width, 37, 3, 3, 'F');
+  doc.setTextColor('#ffffff');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(23);
+  doc.text('Security Audit Report', left + 7, y + 15);
   doc.setFont('helvetica', 'normal');
-  doc.setTextColor(40, 33, 25);
-  doc.text(org.name || 'Organization', 105, y, { align: 'center' });
-  y += 5;
-  doc.text('Framework: OCTAVE Allegro', 105, y, { align: 'center' });
-  y += 5;
-  doc.text(`Date: ${new Date().toLocaleDateString()}`, 105, y, { align: 'center' });
-  y += 10;
-  rule();
+  doc.setFontSize(11);
+  doc.text('OCTAVE Allegro', left + 7, y + 26);
+  doc.text(new Date().toLocaleDateString(), right - 7, y + 26, { align: 'right' });
+  y += 46;
+  text(org.name || 'Organization', true);
+  sectionGap();
 
   if (has('summary')) {
     heading('1. Executive Summary');
@@ -90,7 +91,7 @@ export function generateReport(input: ReportInput): void {
       executiveSummary ||
         `This OCTAVE Allegro audit of ${org.name || 'the organization'} identified ${risks.length} risks across ${assets.length} assets. Overall compliance is ${stats.pct}%, with an audit opinion of "${stats.opinion}".`,
     );
-    rule();
+    sectionGap();
   }
   if (has('scope')) {
     heading('2. Scope & Assets');
@@ -105,14 +106,14 @@ export function generateReport(input: ReportInput): void {
         `- ${a.name} — Owner: ${a.owner} | Type: ${a.type} | CIA: ${a.confidentiality}/${a.integrity}/${a.availability}`,
       );
     }
-    rule();
+    sectionGap();
   }
   if (has('methodology')) {
     heading('3. OCTAVE Allegro Methodology');
     text(
       'This audit follows the 8-step OCTAVE Allegro method: (1) Establish Risk Measurement Criteria, (2) Develop Asset Profile, (3) Identify Containers, (4) Identify Areas of Concern, (5) Identify Threat Scenarios, (6) Identify Risks, (7) Analyze Risks, (8) Select Mitigation Approach.',
     );
-    rule();
+    sectionGap();
   }
   if (has('risk')) {
     heading('4. Detailed Risk Profile');
@@ -121,12 +122,12 @@ export function generateReport(input: ReportInput): void {
     text(
       `Total: ${risks.length} | Critical: ${count('Critical')} | High: ${count('High')} | Medium: ${count('Medium')} | Low: ${count('Low')}`,
     );
-    for (const r of [...risks].sort((a, b) => b.score - a.score).slice(0, 24)) {
+    for (const r of [...risks].sort((a, b) => b.score - a.score)) {
       text(
         `- [${getRiskLevel(r.score).label}] ${r.threat} on ${r.asset} — score ${r.score}/25 (${getFramework(r.category).iso})`,
       );
     }
-    rule();
+    sectionGap();
   }
   if (has('compliance')) {
     heading('5. Compliance & Controls');
@@ -134,17 +135,18 @@ export function generateReport(input: ReportInput): void {
     text(
       `Compliant: ${stats.compliant} | Partial: ${stats.partial} | Non-Compliant: ${stats.nonComp} | Pending: ${stats.pending} | N/A: ${stats.na} | Total: ${checklist.length}`,
     );
-    rule();
+    sectionGap();
   }
   if (has('findings')) {
     heading('6. Audit Findings');
     findings.forEach((f, i) => {
-      text(`Finding ${i + 1}: ${f.issue}`);
+      ensureSpace(21);
+      text(`Finding ${i + 1}: ${f.issue}`, true);
       text(`  Risk: ${f.risk}`);
       text(`  Recommendation: ${f.recommendation}`);
     });
     if (findings.length === 0) text('No findings generated.');
-    rule();
+    sectionGap();
   }
   if (has('recommendations')) {
     heading('7. Recommendations');
@@ -154,30 +156,41 @@ export function generateReport(input: ReportInput): void {
       'Ensure every critical asset has verified evidence linked for future re-audits.',
       'Review the risk register quarterly to adapt to emerging threats.',
     ].forEach((r, i) => text(`${i + 1}. ${r}`));
-    rule();
+    sectionGap();
   }
   if (has('evidence')) {
     heading('8. Evidence Register');
     for (const e of data.evidence) text(`- ${e.name} (${e.type || 'file'})`);
     if (data.evidence.length === 0) text('No evidence collected.');
-    rule();
+    sectionGap();
   }
 
+  ensureSpace(35);
   heading('Final Audit Opinion');
-  doc.setFontSize(14);
-  doc.setFont('helvetica', 'bold');
-  doc.text(stats.opinion, 105, y, { align: 'center' });
-  y += 7;
-  doc.setFontSize(10);
-  doc.setFont('helvetica', 'normal');
-  doc.text(`Based on ${stats.pct}% compliance and ${findings.length} findings.`, 105, y, {
-    align: 'center',
-  });
-  y += 10;
-  text(
-    'Generated by SRMAudit 2026. Results reflect the data provided and the OCTAVE Allegro methodology applied.',
-  );
+  text(stats.opinion, true);
+  text(`Based on ${stats.pct}% compliance and ${findings.length} findings.`);
 
+  const pages = doc.getNumberOfPages();
+  for (let page = 1; page <= pages; page++) {
+    doc.setPage(page);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor('#4c6357');
+    if (page > 1) {
+      doc.text('Security Audit Report', left, 15);
+    }
+    doc.setDrawColor('#cadbd1');
+    doc.line(left, 280, right, 280);
+    doc.text('SRMAudit 2026  |  OCTAVE Allegro', left, 286);
+    doc.text(`${page} / ${pages}`, right, 286, { align: 'right' });
+  }
+
+  return doc;
+}
+
+export function generateReport(input: ReportInput): void {
+  const doc = createReport(input);
+  const { organization: org } = input.data;
   doc.save(
     `SRMAudit_Report_${(org.name || 'Report').replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`,
   );

@@ -39,9 +39,8 @@ risk-severity bands. Pure data + tiny lookup helpers.
   authenticated user, and exposes a `Repository` bound to that user.
 - **`repository.ts`** — typed, cached workspace data with write-through +
   debounced persistence. Features only ever talk to the repository.
-- **`ai-service.ts`** — real provider calls (Gemini/OpenRouter, auto-detected) or
-  the knowledge-base fallback. **`pdf-service.ts`** — jsPDF report generation.
-- **`preferences.ts`** — device-local prefs (theme, AI key) in localStorage.
+- **`ai-service.ts`** — local knowledge lookup. **`pdf-service.ts`** — jsPDF report generation.
+- **`preferences.ts`** — device-local prefs (theme, sidebar) in localStorage.
 
 ### `src/ui` — presentation primitives
 Framework-agnostic and feature-agnostic.

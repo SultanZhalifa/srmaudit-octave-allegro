@@ -31,7 +31,7 @@ const STEPS: [string, string][] = [
   ['Analyze Risks', 'Review the 5×5 heatmap and register; prioritise Critical and High risks.'],
   [
     'Select Mitigation Approach',
-    'Document controls in the audit checklist and use the AI assistant for tailored guidance.',
+    'Document controls in the audit checklist and consult the audit reference for control guidance.',
   ],
 ];
 
@@ -54,7 +54,7 @@ const MODULES: [string, string][] = [
   ['Evidence Collection', 'Upload real evidence files, stored in cloud or locally.'],
   ['Compliance Scoring', 'Live compliance gauge and breakdown computed from your checklist.'],
   ['Audit Findings', 'Auto-generate findings from high risks and non-compliant controls.'],
-  ['AI Assistant', 'Live AI with your API key, or the built-in OWASP/OCTAVE knowledge base.'],
+  ['Audit Reference', 'Search the built-in OWASP and OCTAVE guidance.'],
   ['Report Generator', 'Export the assessment as a PDF report with a final opinion.'],
 ];
 
@@ -102,10 +102,7 @@ export const docsFeature: Feature = {
               <strong>Storage:</strong> data is real and persistent — Supabase cloud when
               configured, otherwise IndexedDB in this browser.
             </li>
-            <li>
-              <strong>AI:</strong> works from the knowledge base offline; add a key in Settings for
-              generative answers.
-            </li>
+            <li><strong>Audit Reference:</strong> look up OCTAVE and OWASP guidance offline.</li>
             <li>
               <strong>Reports:</strong> complete Steps 1–6 before generating for the most complete
               report.
