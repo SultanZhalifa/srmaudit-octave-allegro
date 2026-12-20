@@ -39,15 +39,17 @@ function userForm(u?: WorkspaceUser): RawHtml {
         )}
       </select>
     </div>
-    ${u
-      ? html`<div class="form-group">
-          <label>Status</label
-          ><select class="form-control" id="uActive">
-            <option value="true" ${u.active ? raw('selected') : ''}>Active</option>
-            <option value="false" ${!u.active ? raw('selected') : ''}>Inactive</option>
-          </select>
-        </div>`
-      : ''}
+    ${
+      u
+        ? html`<div class="form-group">
+            <label>Status</label
+            ><select class="form-control" id="uActive">
+              <option value="true" ${u.active ? raw('selected') : ''}>Active</option>
+              <option value="false" ${!u.active ? raw('selected') : ''}>Inactive</option>
+            </select>
+          </div>`
+        : ''
+    }
   `;
 }
 
@@ -214,14 +216,16 @@ export const usersFeature: Feature = {
                           tooltip: 'Edit',
                           attrs: `data-index="${i}"`,
                         })}
-                        ${u.system
-                          ? ''
-                          : iconButton({
-                              icon: 'trash',
-                              action: 'user:delete',
-                              tooltip: 'Delete',
-                              attrs: `data-index="${i}"`,
-                            })}
+                        ${
+                          u.system
+                            ? ''
+                            : iconButton({
+                                icon: 'trash',
+                                action: 'user:delete',
+                                tooltip: 'Delete',
+                                attrs: `data-index="${i}"`,
+                              })
+                        }
                       </div>
                     </td>
                   </tr>`,

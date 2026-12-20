@@ -308,9 +308,11 @@ function heatmap(risks: Risk[]): RawHtml {
         html`<div
           class="hm-cell ${lv.label.toLowerCase()} ${count ? '' : 'empty'}"
           data-tooltip="${count} risk(s) · ${lv.label} · score ${sc}"
-          ${count
-            ? raw(`data-action="risk:filter" data-profile="${l}-${im}" style="cursor:pointer;"`)
-            : ''}
+          ${
+            count
+              ? raw(`data-action="risk:filter" data-profile="${l}-${im}" style="cursor:pointer;"`)
+              : ''
+          }
         >
           ${count || ''}
         </div>`,
@@ -368,55 +370,64 @@ export const riskFeature: Feature = {
           <div class="card-header">
             <h3>${raw(icon('list-checks', 'icon'))} Risk Register (${risks.length})</h3>
           </div>
-          ${risks.length === 0
-            ? ''
-            : html`<p class="hint" style="margin-bottom:10px;">
-                  Likelihood and impact start from defaults for each vulnerability. Change them to
-                  match this organisation. Findings and the report use the ratings, so generate the
-                  findings again after changing them.
-                </p>
-                ${criteriaReference(notes)}`}
-          ${risks.length === 0
-            ? emptyState({
-                icon: 'crosshair',
-                title: 'Empty register',
-                message: 'Run the assessment wizard to populate risks.',
-              })
-            : html`<div id="riskRegister" style="max-height:360px;overflow-y:auto;">
-                ${risks.map((r, i) => {
-                  const lv = getRiskLevel(r.score);
-                  return html`<div
-                    class="finding-card ${lv.label.toLowerCase()}"
-                    data-profile="${r.likelihood}-${r.impact}"
-                  >
-                    <div class="finding-header">
-                      <span class="finding-title" style="font-size:0.85rem;">${r.threat}</span
-                      ><span class="badge badge-${lv.label.toLowerCase()}"
-                        >${r.score} ${lv.label}</span
-                      >
-                    </div>
-                    <div class="finding-body" style="font-size:0.78rem;">
-                      <strong>Asset:</strong> ${r.asset} · ${r.impactDesc}
-                    </div>
-                    <div class="risk-rating">
-                      <label
-                        >Likelihood ${ratingSelect(i, 'likelihood', r.likelihood, editable)}</label
-                      >
-                      <label>Impact ${ratingSelect(i, 'impact', r.impact, editable)}</label>
-                      ${r.rated
-                        ? html`<span class="hint"
-                            >edited${editable
-                              ? html` ·
-                                  <a href="#" data-action="risk:resetRating" data-index="${i}"
-                                    >reset</a
-                                  >`
-                              : ''}</span
-                          >`
-                        : html`<span class="hint">default</span>`}
-                    </div>
-                  </div>`;
-                })}
-              </div>`}
+          ${
+            risks.length === 0
+              ? ''
+              : html`<p class="hint" style="margin-bottom:10px;">
+                    Likelihood and impact start from defaults for each vulnerability. Change them to
+                    match this organisation. Findings and the report use the ratings, so generate
+                    the findings again after changing them.
+                  </p>
+                  ${criteriaReference(notes)}`
+          }
+          ${
+            risks.length === 0
+              ? emptyState({
+                  icon: 'crosshair',
+                  title: 'Empty register',
+                  message: 'Run the assessment wizard to populate risks.',
+                })
+              : html`<div id="riskRegister" style="max-height:360px;overflow-y:auto;">
+                  ${risks.map((r, i) => {
+                    const lv = getRiskLevel(r.score);
+                    return html`<div
+                      class="finding-card ${lv.label.toLowerCase()}"
+                      data-profile="${r.likelihood}-${r.impact}"
+                    >
+                      <div class="finding-header">
+                        <span class="finding-title" style="font-size:0.85rem;">${r.threat}</span
+                        ><span class="badge badge-${lv.label.toLowerCase()}"
+                          >${r.score} ${lv.label}</span
+                        >
+                      </div>
+                      <div class="finding-body" style="font-size:0.78rem;">
+                        <strong>Asset:</strong> ${r.asset} · ${r.impactDesc}
+                      </div>
+                      <div class="risk-rating">
+                        <label
+                          >Likelihood
+                          ${ratingSelect(i, 'likelihood', r.likelihood, editable)}</label
+                        >
+                        <label>Impact ${ratingSelect(i, 'impact', r.impact, editable)}</label>
+                        ${
+                          r.rated
+                            ? html`<span class="hint"
+                                >edited${
+                                  editable
+                                    ? html` ·
+                                        <a href="#" data-action="risk:resetRating" data-index="${i}"
+                                          >reset</a
+                                        >`
+                                    : ''
+                                }</span
+                              >`
+                            : html`<span class="hint">default</span>`
+                        }
+                      </div>
+                    </div>`;
+                  })}
+                </div>`
+          }
         </div>
       </div>
     `;

@@ -97,11 +97,13 @@ export function renderLogin(): RawHtml {
               <a href="#" data-action="auth:forgot" style="font-size:0.82rem;">Forgot password?</a>
             </div>
           </form>
-          ${cloud
-            ? ''
-            : html`<p class="login-storage-note">
-                Local workspaces are stored in this browser. Clearing site data deletes them.
-              </p>`}
+          ${
+            cloud
+              ? ''
+              : html`<p class="login-storage-note">
+                  Local workspaces are stored in this browser. Clearing site data deletes them.
+                </p>`
+          }
         </div>
       </main>
     </div>

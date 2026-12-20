@@ -43,28 +43,30 @@ export const findingsFeature: Feature = {
             size: 'sm',
           })}
         </div>
-        ${findings.length === 0
-          ? emptyState({
-              icon: 'check-circle',
-              title: 'No findings',
-              message: 'Generate findings from your audit results and risk register.',
-            })
-          : html`${findings.map(
-              (f) =>
-                html`<div class="finding-card ${riskClass(f.riskScore)}">
-                  <div class="finding-header">
-                    <span class="finding-title">${f.issue}</span
-                    ><span class="badge badge-${riskClass(f.riskScore)}"
-                      >${getRiskLevel(f.riskScore).label}</span
-                    >
-                  </div>
-                  <div class="finding-body">
-                    <p><strong>Risk:</strong> ${f.risk}</p>
-                    <p><strong>Affected asset:</strong> ${f.asset}</p>
-                    <p><strong>Recommendation:</strong> ${f.recommendation}</p>
-                  </div>
-                </div>`,
-            )}`}
+        ${
+          findings.length === 0
+            ? emptyState({
+                icon: 'check-circle',
+                title: 'No findings',
+                message: 'Generate findings from your audit results and risk register.',
+              })
+            : html`${findings.map(
+                (f) =>
+                  html`<div class="finding-card ${riskClass(f.riskScore)}">
+                    <div class="finding-header">
+                      <span class="finding-title">${f.issue}</span
+                      ><span class="badge badge-${riskClass(f.riskScore)}"
+                        >${getRiskLevel(f.riskScore).label}</span
+                      >
+                    </div>
+                    <div class="finding-body">
+                      <p><strong>Risk:</strong> ${f.risk}</p>
+                      <p><strong>Affected asset:</strong> ${f.asset}</p>
+                      <p><strong>Recommendation:</strong> ${f.recommendation}</p>
+                    </div>
+                  </div>`,
+              )}`
+        }
       </div>
     `;
   },

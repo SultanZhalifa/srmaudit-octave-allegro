@@ -86,9 +86,11 @@ function renderNav(user: AuthUser): RawHtml {
           type="button"
           class="nav-item ${locked ? 'locked' : ''}"
           data-page="${page}"
-          ${locked
-            ? raw('disabled title="No access for your role"')
-            : raw(`data-action="nav:${page}"`)}
+          ${
+            locked
+              ? raw('disabled title="No access for your role"')
+              : raw(`data-action="nav:${page}"`)
+          }
         >
           ${glyph}<span>${meta.title}</span>
         </button>`;
@@ -106,11 +108,9 @@ export function updateSyncIndicator(): void {
     ? backend.lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     : '';
   el.innerHTML = toHtml(
-    html`<span class="sync-dot ${online ? '' : 'offline'}"></span> ${mode === 'Local'
-        ? 'Local workspace'
-        : time
-          ? `Cloud synced at ${time}`
-          : 'Cloud workspace'}`,
+    html`<span class="sync-dot ${online ? '' : 'offline'}"></span> ${
+        mode === 'Local' ? 'Local workspace' : time ? `Cloud synced at ${time}` : 'Cloud workspace'
+      }`,
   );
 }
 

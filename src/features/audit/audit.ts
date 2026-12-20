@@ -136,58 +136,63 @@ export const auditFeature: Feature = {
             })}
           </div>
         </div>
-        ${checklist.length === 0
-          ? emptyState({
-              icon: 'clipboard-check',
-              title: 'No audit items',
-              message: 'Generate controls from your identified threats, or add custom checks.',
-            })
-          : html`
-              <div class="flex flex-wrap gap-1" style="margin-bottom:14px;">
-                <span class="badge badge-success"
-                  >${raw(icon('check', 'icon'))} Compliant ${stats.compliant}</span
-                >
-                <span class="badge badge-warning">Partial ${stats.partial}</span>
-                <span class="badge badge-danger">Non-Compliant ${stats.nonComp}</span>
-                <span class="badge">Total ${checklist.length}</span>
-              </div>
-              <div style="margin-bottom:14px;">
-                ${searchBox({ placeholder: 'Search controls', inputAction: 'audit:search' })}
-              </div>
-              <div id="checklistContainer">
-                ${checklist.map(
-                  (c, i) =>
-                    html`<div
-                      class="checklist-item"
-                      data-search="${(c.title + ' ' + c.source).toLowerCase()}"
-                    >
-                      <div class="checklist-status">
-                        <select class="form-control" data-change="audit:status" data-index="${i}">
-                          ${STATUSES.map(
-                            (st) =>
-                              html`<option value="${st}" ${c.status === st ? raw('selected') : ''}>
-                                ${STATUS_LABEL[st]}
-                              </option>`,
-                          )}
-                        </select>
-                      </div>
-                      <div class="checklist-content">
-                        <div class="checklist-title">${c.title}</div>
-                        <div class="checklist-desc">${c.description}</div>
-                        ${c.source ? html`<span class="badge badge-accent">${c.source}</span>` : ''}
-                      </div>
-                      <input
-                        class="form-control"
-                        style="width:190px;"
-                        placeholder="Notes"
-                        value="${c.notes}"
-                        data-change="audit:notes"
-                        data-index="${i}"
-                      />
-                    </div>`,
-                )}
-              </div>
-            `}
+        ${
+          checklist.length === 0
+            ? emptyState({
+                icon: 'clipboard-check',
+                title: 'No audit items',
+                message: 'Generate controls from your identified threats, or add custom checks.',
+              })
+            : html`
+                <div class="flex flex-wrap gap-1" style="margin-bottom:14px;">
+                  <span class="badge badge-success"
+                    >${raw(icon('check', 'icon'))} Compliant ${stats.compliant}</span
+                  >
+                  <span class="badge badge-warning">Partial ${stats.partial}</span>
+                  <span class="badge badge-danger">Non-Compliant ${stats.nonComp}</span>
+                  <span class="badge">Total ${checklist.length}</span>
+                </div>
+                <div style="margin-bottom:14px;">
+                  ${searchBox({ placeholder: 'Search controls', inputAction: 'audit:search' })}
+                </div>
+                <div id="checklistContainer">
+                  ${checklist.map(
+                    (c, i) =>
+                      html`<div
+                        class="checklist-item"
+                        data-search="${(c.title + ' ' + c.source).toLowerCase()}"
+                      >
+                        <div class="checklist-status">
+                          <select class="form-control" data-change="audit:status" data-index="${i}">
+                            ${STATUSES.map(
+                              (st) =>
+                                html`<option
+                                  value="${st}"
+                                  ${c.status === st ? raw('selected') : ''}
+                                >
+                                  ${STATUS_LABEL[st]}
+                                </option>`,
+                            )}
+                          </select>
+                        </div>
+                        <div class="checklist-content">
+                          <div class="checklist-title">${c.title}</div>
+                          <div class="checklist-desc">${c.description}</div>
+                          ${c.source ? html`<span class="badge badge-accent">${c.source}</span>` : ''}
+                        </div>
+                        <input
+                          class="form-control"
+                          style="width:190px;"
+                          placeholder="Notes"
+                          value="${c.notes}"
+                          data-change="audit:notes"
+                          data-index="${i}"
+                        />
+                      </div>`,
+                  )}
+                </div>
+              `
+        }
       </div>
     `;
   },

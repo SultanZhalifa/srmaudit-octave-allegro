@@ -125,46 +125,52 @@ export const evidenceFeature: Feature = {
         <div class="card-header">
           <h3>${raw(icon('paperclip', 'icon'))} Evidence Gallery (${evidence.length})</h3>
         </div>
-        ${evidence.length === 0
-          ? emptyState({
-              icon: 'paperclip',
-              title: 'No evidence yet',
-              message: 'Upload documents above to support your audit.',
-            })
-          : html`
-              <div style="margin-bottom:14px;">
-                ${searchBox({ placeholder: 'Search by filename', inputAction: 'evidence:search' })}
-              </div>
-              <div class="evidence-grid" id="evGrid">
-                ${evidence.map(
-                  (e, i) =>
-                    html`<div class="evidence-item" data-search="${e.name.toLowerCase()}">
-                      <div class="evidence-preview">
-                        ${!e.type.startsWith('image')
-                          ? raw(icon(e.type.includes('pdf') ? 'file-text' : 'file-check', 'icon'))
-                          : e.storagePath
-                            ? html`<img data-evidence-path="${e.storagePath}" alt="" />`
-                            : e.data
-                              ? html`<img src="${e.data}" alt="" />`
-                              : raw(icon('file-check', 'icon'))}
-                      </div>
-                      <div class="evidence-info">
-                        <div class="evidence-name" title="${e.name}">${e.name}</div>
-                        <div class="evidence-date">
-                          ${e.date}${e.size ? ` · ${(e.size / 1024).toFixed(0)} KB` : ''} ·
-                          <a
-                            href="#"
-                            data-action="evidence:delete"
-                            data-index="${i}"
-                            style="color:var(--danger);"
-                            >Delete</a
-                          >
+        ${
+          evidence.length === 0
+            ? emptyState({
+                icon: 'paperclip',
+                title: 'No evidence yet',
+                message: 'Upload documents above to support your audit.',
+              })
+            : html`
+                <div style="margin-bottom:14px;">
+                  ${searchBox({ placeholder: 'Search by filename', inputAction: 'evidence:search' })}
+                </div>
+                <div class="evidence-grid" id="evGrid">
+                  ${evidence.map(
+                    (e, i) =>
+                      html`<div class="evidence-item" data-search="${e.name.toLowerCase()}">
+                        <div class="evidence-preview">
+                          ${
+                            !e.type.startsWith('image')
+                              ? raw(
+                                  icon(e.type.includes('pdf') ? 'file-text' : 'file-check', 'icon'),
+                                )
+                              : e.storagePath
+                                ? html`<img data-evidence-path="${e.storagePath}" alt="" />`
+                                : e.data
+                                  ? html`<img src="${e.data}" alt="" />`
+                                  : raw(icon('file-check', 'icon'))
+                          }
                         </div>
-                      </div>
-                    </div>`,
-                )}
-              </div>
-            `}
+                        <div class="evidence-info">
+                          <div class="evidence-name" title="${e.name}">${e.name}</div>
+                          <div class="evidence-date">
+                            ${e.date}${e.size ? ` · ${(e.size / 1024).toFixed(0)} KB` : ''} ·
+                            <a
+                              href="#"
+                              data-action="evidence:delete"
+                              data-index="${i}"
+                              style="color:var(--danger);"
+                              >Delete</a
+                            >
+                          </div>
+                        </div>
+                      </div>`,
+                  )}
+                </div>
+              `
+        }
       </div>
     `;
   },

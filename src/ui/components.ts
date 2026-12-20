@@ -15,14 +15,18 @@ export function card(opts: {
 }): RawHtml {
   return html`
     <div class="card ${opts.className ?? 'fade-up'}">
-      ${opts.title
-        ? html`<div class="card-header">
-            <h3>${opts.titleIcon ? raw(icon(opts.titleIcon, 'icon')) : ''} ${opts.title}</h3>
-            ${opts.actions
-              ? raw(typeof opts.actions === 'string' ? opts.actions : opts.actions.value)
-              : ''}
-          </div>`
-        : ''}
+      ${
+        opts.title
+          ? html`<div class="card-header">
+              <h3>${opts.titleIcon ? raw(icon(opts.titleIcon, 'icon')) : ''} ${opts.title}</h3>
+              ${
+                opts.actions
+                  ? raw(typeof opts.actions === 'string' ? opts.actions : opts.actions.value)
+                  : ''
+              }
+            </div>`
+          : ''
+      }
       ${typeof opts.body === 'string' ? raw(opts.body) : opts.body}
     </div>
   `;
@@ -151,9 +155,11 @@ export function pageHeader(opts: {
     <div class="page-header fade-up">
       <h1>${opts.title}</h1>
       <p>${opts.subtitle}</p>
-      ${opts.actions
-        ? html`<div class="header-actions btn-group">${raw(toStr(opts.actions))}</div>`
-        : ''}
+      ${
+        opts.actions
+          ? html`<div class="header-actions btn-group">${raw(toStr(opts.actions))}</div>`
+          : ''
+      }
     </div>
   `;
 }
