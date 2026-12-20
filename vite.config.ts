@@ -38,10 +38,10 @@ export default defineConfig(({ mode }) => {
       outDir: 'dist',
       rollupOptions: {
         output: {
-          manualChunks: {
-            vendor: ['@supabase/supabase-js'],
-            charts: ['chart.js'],
-            pdf: ['jspdf'],
+          manualChunks(id: string) {
+            if (id.includes('/node_modules/@supabase/')) return 'vendor';
+            if (id.includes('/node_modules/chart.js/')) return 'charts';
+            if (id.includes('/node_modules/jspdf/')) return 'pdf';
           },
         },
       },
