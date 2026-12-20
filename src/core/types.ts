@@ -37,11 +37,7 @@ export type Sector =
 export type EmployeeBand = '1-50' | '51-200' | '201-1000' | '1000+';
 
 export type SystemType =
-  | 'Web Application'
-  | 'Mobile Application'
-  | 'Internal Network'
-  | 'Cloud Infrastructure'
-  | 'Hybrid';
+  'Web Application' | 'Mobile Application' | 'Internal Network' | 'Cloud Infrastructure' | 'Hybrid';
 
 export interface Organization {
   /** Empty string means "no profile defined yet". */
@@ -181,15 +177,7 @@ export interface Finding {
 
 // ----- Activity log -----
 export type ActivityColor =
-  | 'accent'
-  | 'success'
-  | 'warning'
-  | 'danger'
-  | 'info'
-  | 'high'
-  | 'critical'
-  | 'medium'
-  | 'low';
+  'accent' | 'success' | 'warning' | 'danger' | 'info' | 'high' | 'critical' | 'medium' | 'low';
 
 export interface ActivityEntry {
   action: string;

@@ -61,8 +61,7 @@ function assetForm(a?: Asset): RawHtml {
     <div class="form-group">
       <label>Description</label
       ><textarea class="form-control" id="aDesc" rows="2" placeholder="Brief description…">
-${a?.description ?? ''}</textarea
-      >
+${a?.description ?? ''}</textarea>
     </div>
     <div class="grid-3">
       <div class="form-group">
@@ -275,86 +274,90 @@ export const assetsFeature: Feature = {
             })}
           </div>
         </div>
-        ${assets.length === 0
-          ? emptyState({
-              icon: 'boxes',
-              title: 'No assets registered',
-              message: 'Add information assets to begin the risk assessment.',
-            })
-          : html`<div class="table-container">
-              <table id="assetTable">
-                <thead>
-                  <tr>
-                    <th>Asset</th>
-                    <th>Owner</th>
-                    <th>Type</th>
-                    <th>C</th>
-                    <th>I</th>
-                    <th>A</th>
-                    <th>Criticality</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${assets.map((a, i) => {
-                    const cr = calcCriticality(a);
-                    return html`<tr
-                      data-search="${(
-                        a.name +
-                        ' ' +
-                        a.owner +
-                        ' ' +
-                        a.type +
-                        ' ' +
-                        a.description
-                      ).toLowerCase()}"
-                    >
-                      <td>
-                        <strong>${a.name}</strong>${a.description
-                          ? html`<br /><span style="font-size:0.74rem;color:var(--text-muted);"
-                                >${a.description.slice(0, 56)}${a.description.length > 56
-                                  ? '…'
-                                  : ''}</span
-                              >`
-                          : ''}
-                      </td>
-                      <td>${a.owner}</td>
-                      <td><span class="badge">${a.type}</span></td>
-                      <td>${ciaBadge(a.confidentiality)}</td>
-                      <td>${ciaBadge(a.integrity)}</td>
-                      <td>${ciaBadge(a.availability)}</td>
-                      <td>
-                        <span class="badge badge-${cr.level.toLowerCase()}"
-                          >${cr.level} (${cr.score})</span
-                        >
-                      </td>
-                      <td>
-                        <div class="cell-actions">
-                          ${iconButton({
-                            icon: 'edit',
-                            action: 'asset:edit',
-                            tooltip: 'Edit',
-                            attrs: `data-index="${i}"`,
-                          })}
-                          ${iconButton({
-                            icon: 'layers',
-                            action: 'asset:containers',
-                            tooltip: 'Containers',
-                            attrs: `data-index="${i}"`,
-                          })}
-                          ${iconButton({
-                            icon: 'trash',
-                            action: 'asset:delete',
-                            tooltip: 'Delete',
-                            attrs: `data-index="${i}"`,
-                          })}
-                        </div>
-                      </td>
-                    </tr>`;
-                  })}
-                </tbody>
-              </table>
-            </div>`}
+        ${
+          assets.length === 0
+            ? emptyState({
+                icon: 'boxes',
+                title: 'No assets registered',
+                message: 'Add information assets to begin the risk assessment.',
+              })
+            : html`<div class="table-container">
+                <table id="assetTable">
+                  <thead>
+                    <tr>
+                      <th>Asset</th>
+                      <th>Owner</th>
+                      <th>Type</th>
+                      <th>C</th>
+                      <th>I</th>
+                      <th>A</th>
+                      <th>Criticality</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${assets.map((a, i) => {
+                      const cr = calcCriticality(a);
+                      return html`<tr
+                        data-search="${(
+                          a.name +
+                          ' ' +
+                          a.owner +
+                          ' ' +
+                          a.type +
+                          ' ' +
+                          a.description
+                        ).toLowerCase()}"
+                      >
+                        <td>
+                          <strong>${a.name}</strong>${
+                            a.description
+                              ? html`<br /><span style="font-size:0.74rem;color:var(--text-muted);"
+                                    >${a.description.slice(0, 56)}${
+                                      a.description.length > 56 ? '…' : ''
+                                    }</span
+                                  >`
+                              : ''
+                          }
+                        </td>
+                        <td>${a.owner}</td>
+                        <td><span class="badge">${a.type}</span></td>
+                        <td>${ciaBadge(a.confidentiality)}</td>
+                        <td>${ciaBadge(a.integrity)}</td>
+                        <td>${ciaBadge(a.availability)}</td>
+                        <td>
+                          <span class="badge badge-${cr.level.toLowerCase()}"
+                            >${cr.level} (${cr.score})</span
+                          >
+                        </td>
+                        <td>
+                          <div class="cell-actions">
+                            ${iconButton({
+                              icon: 'edit',
+                              action: 'asset:edit',
+                              tooltip: 'Edit',
+                              attrs: `data-index="${i}"`,
+                            })}
+                            ${iconButton({
+                              icon: 'layers',
+                              action: 'asset:containers',
+                              tooltip: 'Containers',
+                              attrs: `data-index="${i}"`,
+                            })}
+                            ${iconButton({
+                              icon: 'trash',
+                              action: 'asset:delete',
+                              tooltip: 'Delete',
+                              attrs: `data-index="${i}"`,
+                            })}
+                          </div>
+                        </td>
+                      </tr>`;
+                    })}
+                  </tbody>
+                </table>
+              </div>`
+        }
       </div>
     `;
   },

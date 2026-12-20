@@ -120,32 +120,34 @@ export const organizationFeature: Feature = {
         </div>
         <div class="card">
           <div class="card-header"><h3>${raw(icon('gauge', 'icon'))} Inherent Exposure</h3></div>
-          ${org.name
-            ? html`<div class="text-center" style="padding:24px 10px;">
-                <div
-                  style="width:64px;height:64px;margin:0 auto 14px;border-radius:var(--r-lg);display:flex;align-items:center;justify-content:center;background:${ex.bg};color:${ex.color};"
-                >
-                  ${raw(icon(ex.icon, 'icon-lg'))}
-                </div>
-                <div
-                  style="font-family:var(--font-display);font-size:1.5rem;font-weight:800;color:${ex.color};"
-                >
-                  ${ex.level}
-                </div>
-                <p style="font-size:0.85rem;margin:8px auto 16px;max-width:280px;">
-                  ${ex.description}
-                </p>
-                <span
-                  class="badge"
-                  style="background:${ex.bg};color:${ex.color};font-size:0.82rem;padding:5px 14px;"
-                  >Exposure score ${ex.score}/10</span
-                >
-              </div>`
-            : emptyState({
-                icon: 'building',
-                title: 'No profile yet',
-                message: 'Complete the organization details to calculate inherent exposure.',
-              })}
+          ${
+            org.name
+              ? html`<div class="text-center" style="padding:24px 10px;">
+                  <div
+                    style="width:64px;height:64px;margin:0 auto 14px;border-radius:var(--r-lg);display:flex;align-items:center;justify-content:center;background:${ex.bg};color:${ex.color};"
+                  >
+                    ${raw(icon(ex.icon, 'icon-lg'))}
+                  </div>
+                  <div
+                    style="font-family:var(--font-display);font-size:1.5rem;font-weight:800;color:${ex.color};"
+                  >
+                    ${ex.level}
+                  </div>
+                  <p style="font-size:0.85rem;margin:8px auto 16px;max-width:280px;">
+                    ${ex.description}
+                  </p>
+                  <span
+                    class="badge"
+                    style="background:${ex.bg};color:${ex.color};font-size:0.82rem;padding:5px 14px;"
+                    >Exposure score ${ex.score}/10</span
+                  >
+                </div>`
+              : emptyState({
+                  icon: 'building',
+                  title: 'No profile yet',
+                  message: 'Complete the organization details to calculate inherent exposure.',
+                })
+          }
         </div>
       </div>
     `;

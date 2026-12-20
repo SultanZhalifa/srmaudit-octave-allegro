@@ -98,9 +98,11 @@ export const aiFeature: Feature = {
       <div class="page-header fade-up">
         <h1>Audit reference</h1>
         <p>
-          ${useCloudReference()
-            ? 'Silk Compute matches your question to built-in guidance. Keep confidential audit details out of your question.'
-            : 'Search the built-in OCTAVE and OWASP guidance.'}
+          ${
+            useCloudReference()
+              ? 'Silk Compute matches your question to built-in guidance. Keep confidential audit details out of your question.'
+              : 'Search the built-in OCTAVE and OWASP guidance.'
+          }
         </p>
       </div>
       <div class="card fade-up">

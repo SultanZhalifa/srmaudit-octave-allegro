@@ -41,26 +41,30 @@ export const dashboardFeature: Feature = {
         </div>
       </div>
 
-      ${!hasData
-        ? html`<section class="card workspace-start" aria-labelledby="workspace-start-title">
-            <div>
-              <h2 id="workspace-start-title">Start an assessment</h2>
-              <p>Register your organization and assets, or explore a worked example.</p>
-            </div>
-            <div class="btn-group">
-              ${button({ label: 'Load example', action: 'data:example', size: 'sm' })}
-              ${canAccess(role, setupPage) && !isViewOnly(role, setupPage)
-                ? button({
-                    label: org.name ? 'Register assets' : 'Set up organization',
-                    action: `nav:${setupPage}`,
-                    icon: 'arrow-right',
-                    variant: 'primary',
-                    size: 'sm',
-                  })
-                : ''}
-            </div>
-          </section>`
-        : ''}
+      ${
+        !hasData
+          ? html`<section class="card workspace-start" aria-labelledby="workspace-start-title">
+              <div>
+                <h2 id="workspace-start-title">Start an assessment</h2>
+                <p>Register your organization and assets, or explore a worked example.</p>
+              </div>
+              <div class="btn-group">
+                ${button({ label: 'Load example', action: 'data:example', size: 'sm' })}
+                ${
+                  canAccess(role, setupPage) && !isViewOnly(role, setupPage)
+                    ? button({
+                        label: org.name ? 'Register assets' : 'Set up organization',
+                        action: `nav:${setupPage}`,
+                        icon: 'arrow-right',
+                        variant: 'primary',
+                        size: 'sm',
+                      })
+                    : ''
+                }
+              </div>
+            </section>`
+          : ''
+      }
 
       <div class="stats-grid overview-metrics">
         ${statCard({ icon: 'boxes', value: assets.length, label: 'Information Assets' })}
@@ -81,25 +85,29 @@ export const dashboardFeature: Feature = {
       <div class="grid-2">
         <div class="card">
           <div class="card-header"><h3>${raw(icon('target', 'icon'))} Risk Distribution</h3></div>
-          ${risks.length
-            ? html`<div class="chart-container"><canvas id="riskPie"></canvas></div>`
-            : emptyState({
-                icon: 'target',
-                title: 'No risks yet',
-                message: 'Complete Modules 4 & 5 to populate your risk profile.',
-              })}
+          ${
+            risks.length
+              ? html`<div class="chart-container"><canvas id="riskPie"></canvas></div>`
+              : emptyState({
+                  icon: 'target',
+                  title: 'No risks yet',
+                  message: 'Complete Modules 4 & 5 to populate your risk profile.',
+                })
+          }
         </div>
         <div class="card">
           <div class="card-header">
             <h3>${raw(icon('bar-chart', 'icon'))} Compliance Breakdown</h3>
           </div>
-          ${checklist.length
-            ? html`<div class="chart-container"><canvas id="compBar"></canvas></div>`
-            : emptyState({
-                icon: 'clipboard-check',
-                title: 'No audit data',
-                message: 'Generate an audit checklist in Module 6.',
-              })}
+          ${
+            checklist.length
+              ? html`<div class="chart-container"><canvas id="compBar"></canvas></div>`
+              : emptyState({
+                  icon: 'clipboard-check',
+                  title: 'No audit data',
+                  message: 'Generate an audit checklist in Module 6.',
+                })
+          }
         </div>
       </div>
 
@@ -119,22 +127,26 @@ export const dashboardFeature: Feature = {
       <div class="card fade-up">
         <div class="card-header">
           <h3>${raw(icon('alert-triangle', 'icon'))} Priority Findings</h3>
-          ${findings.length
-            ? html`<button class="btn btn-ghost btn-sm" data-action="nav:findings">
-                View all ${raw(icon('arrow-right', 'icon'))}
-              </button>`
-            : ''}
+          ${
+            findings.length
+              ? html`<button class="btn btn-ghost btn-sm" data-action="nav:findings">
+                  View all ${raw(icon('arrow-right', 'icon'))}
+                </button>`
+              : ''
+          }
         </div>
-        ${findings.length === 0
-          ? emptyState({
-              icon: 'check-circle',
-              title: 'No findings',
-              message: 'Run the audit workflow to surface security gaps.',
-            })
-          : html`${[...findings]
-              .sort((a, b) => b.riskScore - a.riskScore)
-              .slice(0, 5)
-              .map(renderFindingCard)}`}
+        ${
+          findings.length === 0
+            ? emptyState({
+                icon: 'check-circle',
+                title: 'No findings',
+                message: 'Run the audit workflow to surface security gaps.',
+              })
+            : html`${[...findings]
+                .sort((a, b) => b.riskScore - a.riskScore)
+                .slice(0, 5)
+                .map(renderFindingCard)}`
+        }
       </div>
     `;
   },

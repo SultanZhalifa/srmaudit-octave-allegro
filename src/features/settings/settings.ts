@@ -48,9 +48,11 @@ export const settingsFeature: Feature = {
           <div>
             <strong>Storage mode</strong>
             <div style="font-size:0.78rem;color:var(--text-muted);">
-              ${cloud
-                ? 'Supabase cloud — synced across devices'
-                : 'Saved in this browser on this device'}
+              ${
+                cloud
+                  ? 'Supabase cloud — synced across devices'
+                  : 'Saved in this browser on this device'
+              }
             </div>
           </div>
           <span class="badge ${cloud ? 'badge-success' : 'badge-warning'}"

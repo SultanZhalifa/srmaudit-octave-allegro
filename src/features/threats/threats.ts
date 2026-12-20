@@ -47,8 +47,9 @@ function register(): void {
                   />
                   <span>${v.name}</span
                   ><span class="check-meta"
-                    >${v.defaultLikelihood}×${v.defaultImpact}=${v.defaultLikelihood *
-                    v.defaultImpact}</span
+                    >${v.defaultLikelihood}×${v.defaultImpact}=${
+                      v.defaultLikelihood * v.defaultImpact
+                    }</span
                   >
                 </label>`,
             )}
@@ -131,53 +132,55 @@ export const threatsFeature: Feature = {
           })}
         </div>
       </div>
-      ${Object.keys(threats).length > 0
-        ? html`<div class="card fade-up">
-            <div class="card-header">
-              <h3>${raw(icon('list-checks', 'icon'))} Vulnerability Summary</h3>
-            </div>
-            <div class="table-container">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Asset</th>
-                    <th>Vulnerability</th>
-                    <th>Category</th>
-                    <th>L</th>
-                    <th>I</th>
-                    <th>Score</th>
-                    <th>ISO 27001</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${Object.entries(threats).flatMap(([asset, ids]) =>
-                    ids.map((id) => {
-                      const v = findVulnerability(id);
-                      if (!v) return html``;
-                      const sc = v.defaultLikelihood * v.defaultImpact;
-                      const lv = getRiskLevel(sc);
-                      return html`<tr>
-                        <td>${asset}</td>
-                        <td><strong>${v.name}</strong></td>
-                        <td><span class="badge">${v.category}</span></td>
-                        <td>${v.defaultLikelihood}</td>
-                        <td>${v.defaultImpact}</td>
-                        <td>
-                          <span class="badge badge-${lv.label.toLowerCase()}"
-                            >${sc} ${lv.label}</span
-                          >
-                        </td>
-                        <td style="font-size:0.76rem;color:var(--text-muted);">
-                          ${getFramework(v.category).iso}
-                        </td>
-                      </tr>`;
-                    }),
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>`
-        : ''}
+      ${
+        Object.keys(threats).length > 0
+          ? html`<div class="card fade-up">
+              <div class="card-header">
+                <h3>${raw(icon('list-checks', 'icon'))} Vulnerability Summary</h3>
+              </div>
+              <div class="table-container">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Asset</th>
+                      <th>Vulnerability</th>
+                      <th>Category</th>
+                      <th>L</th>
+                      <th>I</th>
+                      <th>Score</th>
+                      <th>ISO 27001</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${Object.entries(threats).flatMap(([asset, ids]) =>
+                      ids.map((id) => {
+                        const v = findVulnerability(id);
+                        if (!v) return html``;
+                        const sc = v.defaultLikelihood * v.defaultImpact;
+                        const lv = getRiskLevel(sc);
+                        return html`<tr>
+                          <td>${asset}</td>
+                          <td><strong>${v.name}</strong></td>
+                          <td><span class="badge">${v.category}</span></td>
+                          <td>${v.defaultLikelihood}</td>
+                          <td>${v.defaultImpact}</td>
+                          <td>
+                            <span class="badge badge-${lv.label.toLowerCase()}"
+                              >${sc} ${lv.label}</span
+                            >
+                          </td>
+                          <td style="font-size:0.76rem;color:var(--text-muted);">
+                            ${getFramework(v.category).iso}
+                          </td>
+                        </tr>`;
+                      }),
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>`
+          : ''
+      }
     `;
   },
 };
