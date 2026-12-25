@@ -20,7 +20,7 @@ export interface UploadedFile {
 export interface StorageAdapter {
   readonly mode: 'cloud' | 'local';
 
-  // ----- Auth -----
+  // Auth
   restoreSession(): Promise<AuthUser | null>;
   signUp(email: string, password: string, name: string, role: Role): Promise<SignUpResult>;
   signIn(email: string, password: string): Promise<AuthUser>;
@@ -28,12 +28,12 @@ export interface StorageAdapter {
   resetPassword(email: string): Promise<void>;
   findAuditReferenceTopic?(question: string): Promise<unknown>;
 
-  // ----- Per-user key/value workspace data -----
+  // Per-user key/value workspace data
   loadAll(userId: string): Promise<Record<string, unknown>>;
   save(userId: string, key: string, value: unknown): Promise<void>;
   remove(userId: string, key: string): Promise<void>;
 
-  // ----- Evidence files -----
+  // Evidence files
   uploadFile(userId: string, file: File): Promise<UploadedFile>;
   deleteFile(path: string): Promise<void>;
   /**

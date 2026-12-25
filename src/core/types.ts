@@ -4,7 +4,7 @@
  * surfaces as a compile error everywhere it is used.
  */
 
-// ----- Identity & access -----
+// Identity & access
 export type Role = 'admin' | 'auditor' | 'auditee';
 
 export interface AuthUser {
@@ -23,7 +23,7 @@ export interface WorkspaceUser {
   system?: boolean;
 }
 
-// ----- Organization -----
+// Organization
 export type Sector =
   | 'Education'
   | 'Healthcare'
@@ -54,7 +54,7 @@ export interface Organization {
 /** A blank organization profile. */
 export const EMPTY_ORGANIZATION: Organization = { name: '' };
 
-// ----- Assets (OCTAVE Allegro steps 2 & 3) -----
+// Assets (OCTAVE Allegro steps 2 & 3)
 export type CiaLevel = 'High' | 'Medium' | 'Low';
 export type AssetType = 'Application' | 'Server' | 'Data' | 'Network' | 'Endpoint';
 export type AssetLocation = 'Cloud Server' | 'On-Premise' | 'Hybrid' | 'Third-Party';
@@ -71,7 +71,7 @@ export interface Asset {
   containers: string[];
 }
 
-// ----- Threats & vulnerabilities (OWASP-based) -----
+// Threats & vulnerabilities (OWASP-based)
 export type VulnerabilityCategory =
   | 'Injection'
   | 'Broken Authentication'
@@ -97,7 +97,7 @@ export interface Vulnerability {
 /** Map of asset name -> selected vulnerability ids. */
 export type AssetThreatMap = Record<string, string[]>;
 
-// ----- Risk (OCTAVE Allegro steps 1, 6, 7, 8) -----
+// Risk (OCTAVE Allegro steps 1, 6, 7, 8)
 export type RiskLevelLabel = 'Critical' | 'High' | 'Medium' | 'Low';
 
 export interface RiskLevel {
@@ -136,7 +136,7 @@ export interface CriteriaThreshold {
 
 export type RiskCriteria = Record<string, CriteriaThreshold>;
 
-// ----- Audit checklist & compliance -----
+// Audit checklist & compliance
 export type ControlStatus = 'pending' | 'compliant' | 'partially' | 'non-compliant' | 'na';
 
 export interface ChecklistItem {
@@ -159,7 +159,7 @@ export interface ComplianceStats {
   opinion: 'Secure' | 'Acceptable Risk' | 'Needs Immediate Action';
 }
 
-// ----- Evidence -----
+// Evidence
 export interface EvidenceItem {
   name: string;
   type: string;
@@ -170,7 +170,7 @@ export interface EvidenceItem {
   date: string;
 }
 
-// ----- Findings -----
+// Findings
 export interface Finding {
   issue: string;
   risk: string;
@@ -179,7 +179,7 @@ export interface Finding {
   riskScore: number;
 }
 
-// ----- Activity log -----
+// Activity log
 export type ActivityColor =
   | 'accent'
   | 'success'
@@ -198,14 +198,14 @@ export interface ActivityEntry {
   time: string;
 }
 
-// ----- Container types (OCTAVE Allegro step 3) -----
+// Container types (OCTAVE Allegro step 3)
 export interface ContainerType {
   id: string;
   name: string;
   examples: string[];
 }
 
-// ----- Knowledge base (offline AI fallback) -----
+// Knowledge base (offline AI fallback)
 export interface KnowledgeEntry {
   keys: string[];
   title: string;

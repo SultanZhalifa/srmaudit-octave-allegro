@@ -36,7 +36,7 @@ export function renderLogin(): RawHtml {
             </button>
           </div>
 
-          <form onsubmit="return false;">
+          <form>
             <div class="form-group" id="nameGroup" style="display:none;">
               <label for="loginName">Full name</label>
               <input class="form-control" id="loginName" autocomplete="name" />

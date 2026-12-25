@@ -112,7 +112,7 @@ export class Repository {
     }
   }
 
-  // ----- Evidence files -----
+  // Evidence files
   uploadFile(file: File): Promise<UploadedFile> {
     return this.adapter.uploadFile(this.userId, file);
   }
