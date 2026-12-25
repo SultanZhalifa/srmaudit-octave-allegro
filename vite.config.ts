@@ -1,4 +1,4 @@
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { fileURLToPath, URL } from 'node:url';
 
 // Only the documented frontend settings may use Vite's public prefix.
@@ -9,6 +9,33 @@ const publicVariables = new Set([
   'VITE_SUPABASE_ANON_KEY',
   'VITE_AUDIT_REFERENCE_AI',
 ]);
+
+/** Adds the CSP to built pages only; the dev server needs inline scripts and its own socket. */
+const contentSecurityPolicy = (supabaseUrl: string | undefined): Plugin => {
+  const supabase = supabaseUrl ? new URL(supabaseUrl).origin : '';
+  const policy = [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    `img-src 'self' data: blob: ${supabase}`.trim(),
+    `connect-src 'self' ${supabase}`.trim(),
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+  ].join('; ');
+  return {
+    name: 'content-security-policy',
+    apply: 'build',
+    transformIndexHtml: () => [
+      {
+        tag: 'meta',
+        attrs: { 'http-equiv': 'Content-Security-Policy', content: policy },
+        injectTo: 'head-prepend',
+      },
+    ],
+  };
+};
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd());
@@ -28,6 +55,7 @@ export default defineConfig(({ mode }) => {
     }
   }
   return {
+    plugins: [contentSecurityPolicy(env.VITE_SUPABASE_URL)],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),

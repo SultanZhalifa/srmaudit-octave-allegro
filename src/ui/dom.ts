@@ -41,6 +41,8 @@ export function installDelegation(): void {
   document.addEventListener('click', (e) => dispatch(clickHandlers, 'data-action', e));
   document.addEventListener('input', (e) => dispatch(inputHandlers, 'data-input', e));
   document.addEventListener('change', (e) => dispatch(changeHandlers, 'data-change', e));
+  // Forms are handled by actions; a native submit would reload the page.
+  document.addEventListener('submit', (e) => e.preventDefault());
 }
 
 /** Render an html template into a container element. */

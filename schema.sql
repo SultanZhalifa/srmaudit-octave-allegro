@@ -1,11 +1,8 @@
--- ============================================================
 -- SRMAudit 2026 — Supabase Schema  (run once in SQL Editor)
--- ------------------------------------------------------------
 -- Project Settings checklist BEFORE running:
 --   * Authentication -> Providers -> Email: ENABLED
 --   * (Optional for quick testing) Authentication -> turn OFF
 --     "Confirm email" so sign-up logs in immediately.
--- ============================================================
 
 -- 1) Per-user key/value store for all audit data ------------
 create table if not exists public.app_data (

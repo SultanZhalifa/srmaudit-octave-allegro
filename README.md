@@ -50,16 +50,16 @@ core  ←  data  ←  services  ←  features  ←  app
                      └──── ui ────┘
 ```
 
-- **`src/core`** — domain types, config, constants/RBAC, utils, typed event bus.
-- **`src/data`** — static reference data (OWASP catalogue, ISO/NIST mapping,
+- **`src/core`**: domain types, config, constants/RBAC, utils, typed event bus.
+- **`src/data`**: static reference data (OWASP catalogue, ISO/NIST mapping,
   knowledge base, risk bands) as typed modules.
-- **`src/services`** — business logic. Pure engines (risk, compliance, exposure,
+- **`src/services`**: business logic. Pure engines (risk, compliance, exposure,
   findings) and I/O services (backend, repository, AI, PDF, preferences) behind
   a storage-adapter port (`SupabaseAdapter` | `LocalAdapter`).
-- **`src/ui`** — framework-agnostic presentation: an XSS-safe `html` template,
+- **`src/ui`**: framework-agnostic presentation: an XSS-safe `html` template,
   DOM/event-delegation helpers, the SVG icon set, and reusable components.
-- **`src/features`** — one folder per page; each is a self-contained `Feature`.
-- **`src/app`** — the shell: router (with RBAC), layout, login, bootstrap, theme.
+- **`src/features`**: one folder per page; each is a self-contained `Feature`.
+- **`src/app`**: the shell: router (with RBAC), layout, login, bootstrap, theme.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full picture and
 [docs/adr](docs/adr) for the key decisions.
@@ -97,3 +97,7 @@ Things this tool does not do, so nobody has to find out the hard way:
   user reach the folder named after their own id, and the app opens files through
   signed links that expire after an hour. Upgrading an older project? See the note
   in [SETUP.md](SETUP.md) (step 4) for the bucket-only update.
+
+## License
+
+[MIT](LICENSE)

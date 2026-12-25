@@ -22,7 +22,7 @@ import { mountApp, showLogin } from './bootstrap';
 let authMode: 'signin' | 'signup' = 'signin';
 
 export function registerGlobalActions(): void {
-  // ----- Navigation (data-action="nav:<page>") -----
+  // Navigation (data-action="nav:<page>")
   onAction('modal:close', () => closeModal());
 
   // Generic nav handler: any action starting with "nav:" routes.
@@ -33,7 +33,7 @@ export function registerGlobalActions(): void {
     if (PAGES[page]) navigateTo(page);
   });
 
-  // ----- Sidebar / theme -----
+  // Sidebar / theme
   onAction('sidebar:toggle', () => toggleSidebar());
   onAction('theme:toggle', () => {
     toggleTheme();
@@ -42,7 +42,7 @@ export function registerGlobalActions(): void {
     if (themed.includes(currentRoute())) navigateTo(currentRoute());
   });
 
-  // ----- Auth -----
+  // Auth
   onAction('auth:tab', (el) => setAuthMode((el.dataset.tab as 'signin' | 'signup') ?? 'signin'));
   onAction('auth:togglePassword', (el) => {
     const input = document.getElementById('loginPassword') as HTMLInputElement;
@@ -55,7 +55,7 @@ export function registerGlobalActions(): void {
   onAction('auth:forgot', () => void forgotPassword());
   onAction('auth:logout', () => void logout());
 
-  // ----- Data import/export & example -----
+  // Data import/export & example
   onAction('data:export', () => exportData());
   onAction('data:import', () => importData());
   onAction('data:example', () => {
@@ -70,7 +70,7 @@ export function registerGlobalActions(): void {
     navigateTo('dashboard');
   });
 
-  // ----- Evidence file input change -----
+  // Evidence file input change
   onChange('evidence:upload', (el) => void handleEvidenceUpload(el as HTMLInputElement));
   document.addEventListener('change', (e) => {
     const t = e.target as HTMLElement;

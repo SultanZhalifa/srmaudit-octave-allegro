@@ -5,7 +5,7 @@
 import type { Vulnerability } from '@/core/types';
 
 export const VULNERABILITIES: readonly Vulnerability[] = [
-  // ----- Injection -----
+  // Injection
   {
     id: 'VULN-001',
     category: 'Injection',
@@ -52,7 +52,7 @@ export const VULNERABILITIES: readonly Vulnerability[] = [
       'Escape LDAP special characters, validate input against allowlists, use frameworks with built-in protection.',
   },
 
-  // ----- Broken Authentication -----
+  // Broken Authentication
   {
     id: 'VULN-004',
     category: 'Broken Authentication',
@@ -98,7 +98,7 @@ export const VULNERABILITIES: readonly Vulnerability[] = [
       'Use secure session management, set HttpOnly and Secure cookie flags, implement session timeout.',
   },
 
-  // ----- Sensitive Data Exposure -----
+  // Sensitive Data Exposure
   {
     id: 'VULN-007',
     category: 'Sensitive Data Exposure',
@@ -143,7 +143,7 @@ export const VULNERABILITIES: readonly Vulnerability[] = [
       'Store backups in encrypted, access-controlled locations outside web root, implement backup monitoring.',
   },
 
-  // ----- Access Control Failures -----
+  // Access Control Failures
   {
     id: 'VULN-010',
     category: 'Access Control Failures',
@@ -175,7 +175,7 @@ export const VULNERABILITIES: readonly Vulnerability[] = [
       'Enforce least privilege, validate roles server-side, implement role separation, audit privilege changes.',
   },
 
-  // ----- Security Misconfiguration -----
+  // Security Misconfiguration
   {
     id: 'VULN-012',
     category: 'Security Misconfiguration',
@@ -235,7 +235,7 @@ export const VULNERABILITIES: readonly Vulnerability[] = [
       'Perform port audit, close unnecessary ports, implement firewall rules, run regular port scans.',
   },
 
-  // ----- Cross-Site Attacks -----
+  // Cross-Site Attacks
   {
     id: 'VULN-016',
     category: 'Cross-Site Attacks',
@@ -266,7 +266,7 @@ export const VULNERABILITIES: readonly Vulnerability[] = [
       'Implement CSRF tokens, use SameSite cookie attribute, validate Origin/Referer headers.',
   },
 
-  // ----- Logging & Monitoring Failure -----
+  // Logging & Monitoring Failure
   {
     id: 'VULN-018',
     category: 'Logging & Monitoring Failure',
@@ -283,7 +283,7 @@ export const VULNERABILITIES: readonly Vulnerability[] = [
       'Implement centralized logging, monitor security events, set up alerting for anomalies, retain logs for 90+ days.',
   },
 
-  // ----- Dependency & Software Issues -----
+  // Dependency & Software Issues
   {
     id: 'VULN-019',
     category: 'Dependency & Software Issues',
